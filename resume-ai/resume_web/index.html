@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI简历优化 - 大学生专属 | 专业简历诊断优化工具</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入现代字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 会员徽章 -->
+        <div class="member-badge" id="memberBadge" style="display: none;">
+            <i class="fas fa-crown"></i>
+            <span id="memberBadgeText">加载中...</span>
+        </div>
+
+        <!-- 标题区域 -->
+        <div class="header">
+            <h1>简历智能诊断与优化</h1>
+            <p class="subtitle">专为大学生设计的智能简历优化工具，基于岗位要求诊断分析，生成优化简历</p>
+
+            <div class="features">
+                <div class="feature-tag">
+                    <i class="fas fa-bolt"></i>
+                    <span>快速诊断</span>
+                </div>
+                <div class="feature-tag">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>隐私保护</span>
+                </div>
+                <div class="feature-tag">
+                    <i class="fas fa-magic"></i>
+                    <span>智能优化</span>
+                </div>
+                <div class="feature-tag">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>学生专属</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 登录区域 -->
+        <div id="loginSection" class="form-card" style="text-align: center;">
+            <div class="form-card-header" style="justify-content: center;">
+                <div class="form-card-icon">
+                    <i class="fas fa-user-lock"></i>
+                </div>
+                <div>
+                    <h2 class="form-card-title">请先登录</h2>
+                    <p class="form-card-subtitle">登录后即可使用AI简历诊断功能</p>
+                </div>
+            </div>
+            <button class="action-button" id="wechatLoginBtn">
+                <i class="fab fa-weixin"></i>
+                <span>微信登录</span>
+            </button>
+        </div>
+
+        <!-- 上传区域 -->
+        <div id="uploadSection" style="display: none;">         
+            <!-- 岗位描述输入 -->
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="form-card-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div>
+                        <h2 class="form-card-title">目标岗位描述</h2>
+                        <p class="form-card-subtitle">粘贴完整职位描述，AI将根据岗位要求进行精准匹配分析</p>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <textarea
+                        class="textarea-field"
+                        id="jobDesc"
+                        placeholder="示例：岗位职责：1. 负责前端页面开发与维护；2. 配合后端完成接口联调...&#10;&#10;任职要求：1. 本科及以上学历，计算机相关专业；2. 熟悉HTML/CSS/JavaScript...&#10;&#10;（建议字数不少于50字以获得更精准的分析）"
+                        rows="6"
+                    ></textarea>
+                    <div class="char-counter">
+                        <div class="char-count" id="charCount">0/500 字符</div>
+                        <div class="char-requirement">至少需要 20 字</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 简历上传区域 -->
+            <div class="form-card">
+                <div class="form-card-header">
+                    <div class="form-card-icon">
+                        <i class="fas fa-file-upload"></i>
+                    </div>
+                    <div>
+                        <h2 class="form-card-title">上传简历文件</h2>
+                        <p class="form-card-subtitle">支持PDF或Word格式，文件大小不超过5MB</p>
+                    </div>
+                </div>
+
+                <div class="upload-card" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-title">点击或拖拽上传简历文件</div>
+                    <div class="upload-subtitle">支持 .pdf, .docx 格式</div>
+                    <div class="upload-hint">最大文件大小: 5MB</div>
+                </div>
+
+                <input type="file" id="resumeFile" accept=".pdf,.docx" style="display: none;">
+
+                <div id="uploadStatus"></div>
+            </div>
+
+            <!-- 错误提示 -->
+            <div id="errorMsg" style="display: none; background: rgba(239, 68, 68, 0.1); color: #EF4444; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText"></span>
+            </div>
+
+            <!-- 主操作按钮 -->
+            <button class="action-button" id="uploadBtn" disabled>
+                <i class="fas fa-magic"></i>
+                <span>免费生成智能诊断报告</span>
+            </button>
+
+            <!-- 辅助功能区域 -->
+           <!-- 辅助功能区域 -->
+        <div class="button-group">
+            <button class="secondary-button" id="downloadTemplateBtn">
+                <i class="fas fa-download"></i>
+                <span>下载简历模板</span>
+            </button>
+            <button class="secondary-button" id="viewExampleBtn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>退出登录</span>
+            </button>
+            <button class="secondary-button" id="clearAllBtn">
+                <i class="fas fa-redo"></i>
+                <span>清空所有内容</span>
+            </button>
+        </div>
+        </div>
+
+        <!-- 页脚信息容器 -->
+        <div id="footerContainer"></div>
+    </div>
+<script type="module" src="/static/js/main.js"></script>
+   
+</body>
+</html>

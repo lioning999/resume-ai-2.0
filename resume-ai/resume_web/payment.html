@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI简历优化 - 套餐购买 | 按次数支付</title>
+    <link rel="stylesheet" href="static/css/payment.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 返回按钮 -->
+        <a href="diagnose.html" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            <span>返回诊断页面</span>
+        </a>
+
+        <!-- 标题区域 -->
+        <div class="header">
+            <h1>升级您的套餐</h1>
+            <p class="subtitle">按次数支付，灵活选择适合您的套餐，享受更专业的AI简历优化服务</p>
+        </div>
+
+        <!-- 套餐选择 -->
+        <div class="plans-container">
+            <!-- 基础套餐 -->
+            <div class="plan-card">
+                <div class="plan-header">
+                    <div class="plan-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h2 class="plan-title">基础套餐</h2>
+                    <p class="plan-subtitle">适合少量使用</p>
+                </div>
+
+                <div class="price-section">
+                    <div class="price-amount">
+                        <span class="currency">¥</span>10
+                        <span class="period">/次</span>
+                    </div>
+                    <p class="price-description">按次计费，灵活便捷</p>
+                    <div class="price-savings">单次购买</div>
+                </div>
+
+                 <div class="plan-features">
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>5次简历诊断</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>5次岗位匹配度分析</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>1份专业技能简历</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>1份综合素质简历</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>深度内容重构</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>专家级优化方案</span>
+                    </div>
+                </div>
+
+                <button class="plan-select" data-plan="basic">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>选择基础套餐</span>
+                </button>
+            </div>
+
+            <!-- 高级套餐 -->
+            <div class="plan-card">
+                <div class="plan-header">
+                    <div class="plan-icon">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <h2 class="plan-title">高级套餐</h2>
+                    <p class="plan-subtitle">最佳性价比，强烈推荐</p>
+                </div>
+
+                <div class="price-section">
+                    <div class="price-amount">
+                        <span class="currency">¥</span>20
+                        <span class="period">/4次</span>
+                    </div>
+                    <p class="price-description">批量购买更划算</p>
+                    <div class="price-savings">平均¥5/次，节省50%</div>
+                </div>
+
+                <div class="plan-features">
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>20次简历诊断</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>20次岗位匹配度分析</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>4份专业技能简历</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>4份综合素质简历</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>深度内容重构</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check"></i>
+                        <span>专家级优化方案</span>
+                    </div>
+                </div>
+
+                <button class="plan-select" data-plan="premium">
+                    <i class="fas fa-bolt"></i>
+                    <span>选择高级套餐</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 支付详情 -->
+        <div class="payment-details">
+            <h3>
+                <i class="fas fa-credit-card"></i>
+                <span>支付信息</span>
+            </h3>
+
+            <div class="payment-methods">
+                <div class="payment-method selected" data-method="wechat">
+                    <div class="payment-method-icon">
+                        <i class="fab fa-weixin"></i>
+                    </div>
+                    <div class="payment-method-info">
+                        <h4>微信支付</h4>
+                        <p>支付安全便捷</p>
+                    </div>
+                </div>
+
+                <div class="payment-method" data-method="alipay">
+                    <div class="payment-method-icon">
+                        <i class="fab fa-alipay"></i>
+                    </div>
+                    <div class="payment-method-info">
+                        <h4>支付宝</h4>
+                        <p>支付安全便捷</p>
+                    </div>
+                </div>
+
+                <div class="payment-method" data-method="bank">
+                    <div class="payment-method-icon">
+                        <i class="fas fa-university"></i>
+                    </div>
+                    <div class="payment-method-info">
+                        <h4>银行卡支付</h4>
+                        <p>支持储蓄卡/信用卡</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="selected-plan-info">
+                <h4 style="margin-bottom: 16px; color: var(--gray-700); font-size: 1rem;">已选择: <span id="selectedPlanName">高级套餐</span></h4>
+                <div style="background: white; border-radius: var(--radius-md); padding: 16px; border: 1px solid var(--gray-200);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: var(--gray-600);">套餐价格:</span>
+                        <span style="font-weight: 600; color: var(--gray-800);" id="selectedPlanPrice">¥20</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: var(--gray-600);">简历优化次数:</span>
+                        <span style="font-weight: 600; color: var(--gray-800);" id="selectedPlanCount">4次</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--gray-200);">
+                        <span style="color: var(--gray-600); font-weight: 600;">合计:</span>
+                        <span style="font-size: 1.2rem; font-weight: 700; color: var(--accent);" id="selectedPlanTotal">¥20</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="payment-button" id="payButton" disabled>
+                <i class="fas fa-lock"></i>
+                <span>安全支付</span>
+            </button>
+        </div>
+
+        <!-- 常见问题 -->
+        <div class="faq-section">
+            <h3>常见问题</h3>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-question-circle"></i>
+                    <span>购买后诊断次数会过期吗？</span>
+                </div>
+                <p class="faq-answer">诊断次数永久有效，不会过期。您可以在任何时间使用这些次数进行简历诊断。</p>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-question-circle"></i>
+                    <span>支付后如何查看剩余次数？</span>
+                </div>
+                <p class="faq-answer">支付成功后，您可以在诊断页面的右上角看到会员信息和剩余次数。每次使用后次数会自动扣除。</p>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-question-circle"></i>
+                    <span>支持退款吗？</span>
+                </div>
+                <p class="faq-answer">虚拟商品一经购买不支持退款。如果您在使用过程中遇到任何问题，请联系客服获得帮助。</p>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <i class="fas fa-question-circle"></i>
+                    <span>可以与他人共享套餐吗？</span>
+                </div>
+                <p class="faq-answer">套餐与您的账户绑定，不支持共享。每个账户需要独立购买套餐。</p>
+            </div>
+        </div>
+
+        <!-- 页脚信息容器 -->
+        <div id="footerContainer"></div>
+    </div>
+
+    <script type="module" src="static/js/main.js"></script>
+</body>
+</html>

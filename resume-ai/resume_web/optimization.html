@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI简历优化结果 | 智能优化展示</title>
+    <link rel="stylesheet" href="static/css/optimization.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 返回按钮 -->
+        <a href="diagnose.html" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            <span>返回诊断页面</span>
+        </a>
+
+        <!-- 标题区域 -->
+        <div class="header">
+            <h1>简历优化结果</h1>
+            <p class="subtitle">AI根据目标岗位要求，为您生成专业优化的简历版本，并提供详细改进建议</p>
+        </div>
+        <!-- 优化结果展示 -->
+        <div class="comparison-container">
+            <!-- 优化后 -->
+            <div class="comparison-card optimized">                
+                <div class="comparison-content" id="optimizedContent">
+                    <p style="color: var(--gray-500); text-align: center;">加载中...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-buttons">
+            <a href="#" class="action-button primary" id="downloadBtn">
+                <i class="fas fa-download"></i>
+                <span>下载优化后简历</span>
+            </a>
+
+            <a href="#" class="action-button success" id="copyBtn">
+                <i class="fas fa-copy"></i>
+                <span>复制优化内容</span>
+            </a>
+
+            <a href="payment.html" class="action-button" id="upgradeBtn">
+                <i class="fas fa-crown"></i>
+                <span>升级套餐</span>
+            </a>
+
+            <a href="diagnose.html" class="action-button" id="newOptimizeBtn">
+                <i class="fas fa-redo"></i>
+                <span>返回诊断</span>
+            </a>
+        </div>
+
+        <!-- 页脚信息容器 -->
+        <div id="footerContainer"></div>
+    </div>
+
+    <script type="module" src="static/js/main.js"></script>
+</body>
+</html>

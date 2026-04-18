@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支付成功 | AI简历优化</title>
+    <link rel="stylesheet" href="static/css/payment.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .success-container {
+            max-width: 600px;
+            margin: 100px auto;
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .success-icon {
+            width: 120px;
+            height: 120px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+        }
+        .success-icon i {
+            font-size: 60px;
+            color: white;
+        }
+        .success-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1E293B;
+            margin-bottom: 16px;
+        }
+        .success-message {
+            font-size: 1.1rem;
+            color: #64748B;
+            margin-bottom: 30px;
+        }
+        .countdown {
+            font-size: 1.2rem;
+            color: #22c55e;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .action-button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .action-button.primary {
+            background: #3b82f6;
+            color: white;
+        }
+        .action-button.primary:hover {
+            background: #2563eb;
+        }
+        .action-button.secondary {
+            background: #f3f4f6;
+            color: #1E293B;
+        }
+        .action-button.secondary:hover {
+            background: #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h1 class="success-title">支付成功！</h1>
+        <p class="success-message">您的套餐已激活，现在可以享受专业的AI简历优化服务</p>
+        <div class="countdown">
+            <i class="fas fa-clock"></i>
+            <span id="countdownText">正在跳转... <span id="countdown">5</span>秒后自动跳转到诊断页面</span>
+        </div>
+        <div class="action-buttons" id="actionButtons">
+            <a href="diagnose.html" class="action-button primary" id="diagnoseButton">
+                <i class="fas fa-magic"></i>
+                <span>立即跳转到诊断页面</span>
+            </a>
+            <a href="index.html" class="action-button secondary">
+                <i class="fas fa-home"></i>
+                <span>返回首页</span>
+            </a>
+        </div>
+        
+        <script type="module" src="static/js/main.js"></script>
+        <script type="module">
+            import { getMemberInfo } from './static/js/api.js';
+            
+            // 自动跳转到诊断页面的逻辑
+            document.addEventListener('DOMContentLoaded', function() {
+                // 检查是否有简历文本存储在sessionStorage中
+                const resumeText = sessionStorage.getItem('resumeText');
+                
+                // 检查是否是从诊断页面跳转过来的
+                const fromPage = sessionStorage.getItem('fromPage');
+                
+                if (fromPage === 'diagnose') {
+                    // 如果是从诊断页面跳转过来的，跳转回诊断页面
+                    // 但在跳转前先检查会员信息是否已更新
+                    let countdown = 5;
+                    const countdownElement = document.getElementById('countdown');
+                    const countdownText = document.getElementById('countdownText');
+                    
+                    // 定义跳转函数
+                    function redirectToDiagnose(timer) {
+                        if (timer) {
+                            clearInterval(timer);
+                        }
+                        window.location.href = 'diagnose.html';
+                    }
+                    
+                    // 检查会员信息的函数
+                    async function checkMemberInfo() {
+                        try {
+                            // 从 sessionStorage 获取当前的剩余次数
+                            const storedOptimizeRemain = sessionStorage.getItem('optimizeRemain');
+                            const storedDiagnoseRemain = sessionStorage.getItem('diagnoseRemain');
+                            const currentOptimizeRemain = parseInt(storedOptimizeRemain) || 0;
+                            const currentDiagnoseRemain = parseInt(storedDiagnoseRemain) || 0;
+                            
+                            // 获取最新的会员信息
+                            const data = await getMemberInfo();
+                            const newOptimizeRemain = data.optimize_remain;
+                            const newDiagnoseRemain = data.diagnose_remain;
+                            
+                            // 验证新数据
+                            if (typeof newOptimizeRemain !== 'number' || typeof newDiagnoseRemain !== 'number') {
+                                console.warn('会员信息格式不正确:', data);
+                                return false;
+                            }
+                            
+                            // 如果任意次数增加了，说明支付回调已完成
+                            const optimizeIncreased = newOptimizeRemain > currentOptimizeRemain;
+                            const diagnoseIncreased = newDiagnoseRemain > currentDiagnoseRemain;
+                            
+                            if (optimizeIncreased || diagnoseIncreased) {
+                                console.log(`会员信息已更新 - 优化次数：${currentOptimizeRemain} → ${newOptimizeRemain}, 诊断次数：${currentDiagnoseRemain} → ${newDiagnoseRemain}`);
+                                sessionStorage.setItem('optimizeRemain', newOptimizeRemain);
+                                sessionStorage.setItem('diagnoseRemain', newDiagnoseRemain);
+                                return true;
+                            } else {
+                                console.log(`会员信息未变化 - 优化次数：${newOptimizeRemain}, 诊断次数：${newDiagnoseRemain}`);
+                            }
+                        } catch (error) {
+                            console.error('检查会员信息失败:', error);
+                        }
+                        return false;
+                    }
+                    
+                    // 检查一次会员信息，然后开始倒计时跳转
+                    async function checkAndRedirect() {
+                        const isUpdated = await checkMemberInfo();
+                        if (isUpdated) {
+                            console.log('会员信息已更新，立即跳转到诊断页面');
+                            redirectToDiagnose(null);
+                            return true;
+                        }
+                        return false;
+                    }
+                    
+                    // 立即检查一次
+                    checkAndRedirect().then(isUpdated => {
+                        if (!isUpdated) {
+                            console.log('会员信息未更新，开始倒计时跳转');
+                            // 启动倒计时，不重复检查
+                            const timer = setInterval(function() {
+                                countdown--;
+                                if (countdownElement) {
+                                    countdownElement.textContent = countdown;
+                                }
+                                
+                                if (countdown <= 0) {
+                                    clearInterval(timer);
+                                    console.log('倒计时结束，跳转到诊断页面');
+                                    window.location.href = 'diagnose.html';
+                                }
+                            }, 1000);
+                        }
+                    });
+                } else if (resumeText) {
+                    // 如果有简历文本但不是从诊断页面来的，也跳转到诊断页面
+                    let countdown = 5;
+                    const countdownElement = document.getElementById('countdown');
+                    const countdownText = document.getElementById('countdownText');
+                    
+                    // 定义跳转函数
+                    function redirectToDiagnose(timer) {
+                        if (timer) {
+                            clearInterval(timer);
+                        }
+                        window.location.href = 'diagnose.html';
+                    }
+                    
+                    // 检查会员信息的函数
+                    async function checkMemberInfo() {
+                        try {
+                            // 从 sessionStorage 获取当前的剩余次数
+                            const storedOptimizeRemain = sessionStorage.getItem('optimizeRemain');
+                            const currentOptimizeRemain = parseInt(storedOptimizeRemain);
+                            // 如果解析失败，使用0
+                            const validCurrentOptimizeRemain = isNaN(currentOptimizeRemain) ? 0 : currentOptimizeRemain;
+                            
+                            // 获取最新的会员信息
+                            const data = await getMemberInfo();
+                            const newOptimizeRemain = data.optimize_remain;
+                            
+                            // 验证新数据
+                            if (typeof newOptimizeRemain !== 'number') {
+                                console.warn('会员信息格式不正确:', data);
+                                return false;
+                            }
+                            
+                            // 如果剩余次数增加了，说明支付回调已完成
+                            if (newOptimizeRemain > validCurrentOptimizeRemain) {
+                                console.log(`会员信息已更新，剩余次数: ${newOptimizeRemain}`);
+                                sessionStorage.setItem('optimizeRemain', newOptimizeRemain);
+                                sessionStorage.setItem('diagnoseRemain', data.diagnose_remain);
+                                return true;
+                            }
+                        } catch (error) {
+                            console.error('检查会员信息失败:', error);
+                        }
+                        return false;
+                    }
+                    
+                    // 检查一次会员信息，然后开始倒计时跳转
+                    async function checkAndRedirect() {
+                        const isUpdated = await checkMemberInfo();
+                        if (isUpdated) {
+                            console.log('会员信息已更新，立即跳转到诊断页面');
+                            redirectToDiagnose(null);
+                            return true;
+                        }
+                        return false;
+                    }
+                    
+                    // 立即检查一次
+                    checkAndRedirect().then(isUpdated => {
+                        if (!isUpdated) {
+                            console.log('会员信息未更新，开始倒计时跳转');
+                            // 启动倒计时，不重复检查
+                            const timer = setInterval(function() {
+                                countdown--;
+                                if (countdownElement) {
+                                    countdownElement.textContent = countdown;
+                                }
+                                
+                                if (countdown <= 0) {
+                                    clearInterval(timer);
+                                    console.log('倒计时结束，跳转到诊断页面');
+                                    window.location.href = 'diagnose.html';
+                                }
+                            }, 1000);
+                        }
+                    });
+                } else {
+                    // 如果没有简历文本，更新倒计时文本
+                    document.getElementById('countdownText').innerHTML = '正在跳转... <span id="countdown">5</span>秒后自动返回首页';
+                    let countdown = 5;
+                    const countdownElement = document.getElementById('countdown');
+                    
+                    // 使用递归setTimeout实现倒计时跳转
+                    function updateCountdown() {
+                        countdown--;
+                        countdownElement.textContent = countdown;
+                        
+                        if (countdown > 0) {
+                            setTimeout(updateCountdown, 1000);
+                        } else {
+                            window.location.href = 'index.html';
+                        }
+                    }
+                    updateCountdown();
+                }
+            });
+        </script>
+    </div>
+</body>
+</html>

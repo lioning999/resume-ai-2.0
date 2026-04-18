@@ -1,0 +1,498 @@
+/* payment.css - 支付页面样式
+ * 作用：支付页面的特定样式，依赖公共样式库
+ * 条件或者场景：仅适用于payment.html页面，必须通过@import引用common.css
+ * 禁止：禁止重复定义已在common.css中定义的样式
+ */
+
+@import url('common.css');
+
+.plans-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-bottom: 40px;
+}
+
+.plan-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    border: 2px solid var(--gray-200);
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-base);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.plan-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent);
+}
+
+.plan-card.popular {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+}
+
+.plan-card.popular::before {
+    content: '热门推荐';
+    position: absolute;
+    top: -12px;
+    right: 20px;
+    background: var(--accent);
+    color: white;
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+}
+
+.plan-header {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.plan-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--primary-gradient);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+    margin: 0 auto 16px;
+}
+
+.plan-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin-bottom: 8px;
+}
+
+.plan-subtitle {
+    font-size: 0.95rem;
+    color: var(--gray-500);
+}
+
+.price-section {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 20px;
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+}
+
+.price-amount {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--gray-900);
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.price-amount .currency {
+    font-size: 1.5rem;
+    vertical-align: super;
+    margin-right: 2px;
+}
+
+.price-amount .period {
+    font-size: 1rem;
+    color: var(--gray-500);
+    font-weight: 500;
+}
+
+.price-description {
+    font-size: 0.95rem;
+    color: var(--gray-600);
+    margin-bottom: 8px;
+}
+
+.price-savings {
+    display: inline-block;
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success);
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.plan-features {
+    flex: 1;
+    margin-bottom: 24px;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    color: var(--gray-700);
+}
+
+.feature-item i {
+    color: var(--success);
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.feature-item.disabled {
+    color: var(--gray-400);
+}
+
+.feature-item.disabled i {
+    color: var(--gray-400);
+}
+
+.plan-card.selected {
+    border-color: var(--success);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), var(--shadow-md);
+    transform: translateY(-4px);
+    transition: all var(--transition-base);
+    position: relative;
+}
+
+.plan-card.selected::before {
+    content: '已选择';
+    position: absolute;
+    top: -12px;
+    right: 20px;
+    background: var(--success);
+    color: white;
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    z-index: 10;
+}
+
+/* 确保选中状态优先于 popular 状态 */
+.plan-card.popular.selected {
+    border-color: var(--success);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), var(--shadow-md);
+}
+
+.plan-card.popular.selected::before {
+    content: '已选择';
+    background: var(--success);
+}
+
+/* 为套餐卡片添加鼠标悬停效果，提示可点击 */
+.plan-card {
+    cursor: pointer;
+}
+
+.plan-card:hover:not(.selected) {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent);
+}
+
+/* 确保选中状态的样式优先级高于其他状态 */
+.plan-card.selected {
+    border-color: var(--success) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), var(--shadow-md) !important;
+    transform: translateY(-4px) !important;
+    transition: all var(--transition-base);
+    position: relative;
+}
+
+/* 确保未选中的套餐恢复到默认状态 */
+.plan-card:not(.selected) {
+    border-color: var(--gray-200);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(0);
+}
+
+.plan-select {
+    width: 100%;
+    padding: 16px 0;
+    background: var(--primary-gradient);
+    border: none;
+    border-radius: var(--radius-lg);
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all var(--transition-base);
+    margin-top: auto;
+}
+
+.plan-select:hover {
+    background: var(--primary-gradient-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.plan-select.selected {
+    background: var(--success) !important;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.plan-select.popular {
+    background: var(--accent);
+}
+
+.plan-select.popular:hover {
+    background: #5A4BD6;
+}
+
+.payment-method.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.payment-method.disabled:hover {
+    border-color: var(--gray-200);
+    background: white;
+}
+
+.payment-details {
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 40px;
+    border: 1px solid var(--gray-200);
+}
+
+.payment-details h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.payment-details h3 i {
+    color: var(--accent);
+}
+
+.payment-methods {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.payment-method {
+    flex: 1;
+    min-width: 140px;
+    background: white;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+.payment-method:hover {
+    border-color: var(--accent);
+    background: rgba(108, 92, 231, 0.05);
+}
+
+.payment-method.selected {
+    border-color: var(--accent);
+    background: rgba(108, 92, 231, 0.1);
+}
+
+.payment-method-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--gray-100);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gray-700);
+    font-size: 20px;
+}
+
+.payment-method-info h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: 4px;
+}
+
+.payment-method-info p {
+    font-size: 0.85rem;
+    color: var(--gray-500);
+}
+
+.payment-button {
+    width: 100%;
+    padding: 20px 0;
+    background: var(--success);
+    border: none;
+    border-radius: var(--radius-lg);
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    transition: all var(--transition-base);
+    box-shadow: var(--shadow-md);
+}
+
+.payment-button:hover:not(:disabled) {
+    background: #0DA673;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.payment-button:disabled {
+    background: var(--gray-300);
+    color: var(--gray-500);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.faq-section {
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 1px solid var(--gray-200);
+}
+
+.faq-section h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.faq-item {
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--gray-200);
+}
+
+.faq-question {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.faq-question i {
+    color: var(--accent);
+    font-size: 14px;
+}
+
+.faq-answer {
+    font-size: 0.95rem;
+    color: var(--gray-600);
+    line-height: 1.6;
+}
+
+.footer-info {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--gray-200);
+    color: var(--gray-500);
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.privacy-note {
+    background: rgba(16, 185, 129, 0.08);
+    padding: 12px 20px;
+    border-radius: var(--radius-md);
+    margin-top: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--gray-600);
+}
+
+.privacy-note i {
+    color: var(--success);
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 24px;
+        margin: 20px auto;
+        border-radius: var(--radius-lg);
+    }
+
+    .header h1 {
+        font-size: 2rem;
+    }
+
+    .header .subtitle {
+        font-size: 1rem;
+    }
+
+    .plans-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .plan-card {
+        padding: 24px;
+    }
+
+    .price-amount {
+        font-size: 2rem;
+    }
+
+    .payment-method {
+        min-width: 100%;
+    }
+
+    .back-button {
+        position: relative;
+        top: 0;
+        left: 0;
+        margin-bottom: 20px;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 12px;
+    }
+
+    .container {
+        padding: 20px 16px;
+    }
+
+    .header h1 {
+        font-size: 1.75rem;
+    }
+
+    .payment-details {
+        padding: 24px 16px;
+    }
+}

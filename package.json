@@ -1,0 +1,20 @@
+{
+  "name": "ai-resume",
+  "version": "1.0.0",
+  "description": "AI简历应用 - Python后端 + 静态前端",
+  "main": "resume-ai/resume_api/main.py",
+  "scripts": {
+    "install-deps": "cd resume-ai/resume_api && pip install -r requirements.txt",
+    "dev": "cd resume-ai/resume_api && uvicorn main:app --reload --host 0.0.0.0 --port 8000",
+    "start": "cd resume-ai/resume_api && gunicorn main:app -w 4 -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8000",
+    "test": "cd resume-ai/resume_api && pytest",
+    "frontend": "cd resume-ai/resume_web && python -m http.server 8080",
+    "validate-config": "cd resume-ai/resume_api && python -c \"from config import Config; Config.validate(); print('配置验证通过')\"",
+    "init-db": "cd resume-ai/resume_api && python -c \"from api.database.schema import init_mysql_tables; init_mysql_tables(); print('数据库初始化完成')\""
+  },
+  "keywords": ["ai", "resume", "fastapi", "python"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}

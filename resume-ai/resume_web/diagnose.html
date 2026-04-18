@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI简历智能诊断报告 | 大学生专属简历优化工具</title>
+    <link rel="stylesheet" href="static/css/diagnosis.css">
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入现代字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 会员徽章 -->
+        <div class="member-badge" id="memberBadge">
+            <i class="fas fa-crown"></i>
+            <span>会员 · 剩余诊断次数: <span id="diagnoseRemain">0</span> | 剩余优化次数: <span id="optimizeRemain">0</span></span>
+        </div>
+
+        <!-- 标题区域 -->
+        <div class="header">
+            <h1>诊断报告</h1>
+            <p class="subtitle">基于您上传的简历和目标岗位要求，AI已完成全面诊断分析</p>
+        </div>
+
+        <!-- 总体评级卡片（移除分数，保留文字描述） -->
+        <div class="rating-card">
+            <div class="rating-overall">
+                <span>总体评级:</span>
+                <span class="score-badge score-good" id="overallRating">合格</span>
+            </div>
+            <p class="rating-desc" id="overallDesc">
+                您的简历整体质量合格，但在岗位匹配度和技能专业度方面有较大提升空间。
+                建议根据下方具体建议进行优化，以提升简历竞争力。
+            </p>
+        </div>
+
+        <!-- 诊断结果卡片 -->
+        <div class="result-card">
+            <div class="overview-card-header">
+                <div class="overview-card-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div>
+                    <h2 class="overview-card-title">详细诊断结果</h2>
+                    <p class="overview-card-subtitle">通过项和待提升项的具体分析</p>
+                </div>
+            </div>
+
+            <!-- 通过项 -->
+            <div class="result-section" id="passSection">
+                <h3 class="result-section-title">
+                    <i class="fas fa-check"></i>
+                    <span>通过项 (已达标)</span>
+                    <span class="score-badge score-excellent" style="margin-left: auto;" id="passCount">3项通过</span>
+                </h3>
+                <ul class="result-list" id="passList">
+                    <!-- 通过项将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+
+            <!-- 待提升项 -->
+            <div class="result-section" id="improveSection">
+                <h3 class="result-section-title">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>待提升项 (需要优化)</span>
+                    <span class="score-badge score-need-improve" style="margin-left: auto;" id="improveCount">2项待提升</span>
+                </h3>
+                <ul class="result-list" id="improveList">
+                    <!-- 待提升项将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- 优化建议卡片 -->
+        <div class="result-card">
+            <div class="overview-card-header">
+                <div class="overview-card-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <div>
+                    <h2 class="overview-card-title">优化建议总结</h2>
+                    <p class="overview-card-subtitle">基于诊断结果的核心优化方向</p>
+                </div>
+            </div>
+
+            <div class="result-section" id="suggestionSection">
+                <ul class="result-list" id="suggestionList">
+                    <!-- 优化建议将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- 主操作按钮 -->
+        <button class="action-button" id="optimizeBtn">
+            <i class="fas fa-magic"></i>
+            <span id="optimizeBtnText">一键优化简历 (剩余次数: 0)</span>
+        </button>
+
+        <!-- 辅助按钮组 -->
+        <div class="button-group">
+            <button class="secondary-button" id="backHomeBtn">
+                <i class="fas fa-home"></i>
+                <span>返回首页重新诊断</span>
+            </button>
+        </div>
+
+        <!-- 页脚信息容器 -->
+        <div id="footerContainer"></div>
+    </div>
+
+    <script type="module" src="static/js/main.js"></script>
+</body>
+</html>
