@@ -433,7 +433,6 @@ setup_firewall() {
 
     if command -v ufw &>/dev/null; then
         ufw allow 22/tcp &>/dev/null
-        ufw allow 8000/tcp &>/dev/null
         ufw allow 80/tcp &>/dev/null
         ufw allow 443/tcp &>/dev/null
         ufw deny 3306/tcp &>/dev/null

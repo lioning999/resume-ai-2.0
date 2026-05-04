@@ -727,37 +727,6 @@ function initIndexPage() {
     let fileUploaded = false;
     let currentFile = null;
 
-    // ── 本地测试模式 ──
-    const isLocalhost = window.location.hostname === 'localhost' ||
-                        window.location.hostname === '127.0.0.1';
-    if (isLocalhost) {
-        const testLoginArea = document.getElementById('testLoginArea');
-        if (testLoginArea) testLoginArea.style.display = 'block';
-
-        document.getElementById('testLoginBtn')?.addEventListener('click', async () => {
-            const username = document.getElementById('testUsername').value.trim() || 'default';
-            const btn = document.getElementById('testLoginBtn');
-            btn.disabled = true;
-            btn.querySelector('span').textContent = '登录中...';
-
-            try {
-                const result = await wechatLogin(`test_${username}`);
-                // 获取会员信息并切换 UI
-                const info = await getMemberInfo();
-                document.getElementById('loginSection').style.display = 'none';
-                document.getElementById('uploadSection').style.display = 'block';
-                document.getElementById('memberBadge').style.display = 'flex';
-                document.getElementById('memberBadgeText').textContent =
-                    `${info.member_type === 'paid' ? '付费会员' : '免费会员'} · 剩余诊断${info.diagnose_remain}次`;
-            } catch (err) {
-                alert('本地测试登录失败: ' + err.message);
-            } finally {
-                btn.disabled = false;
-                btn.querySelector('span').textContent = '本地测试登录';
-            }
-        });
-    }
-
     // 绑定事件
     document.getElementById('wechatLoginBtn')?.addEventListener('click', () => {
         const appid = 'wx80d6e598376b5601';
