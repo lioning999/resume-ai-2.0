@@ -8,7 +8,7 @@ FastAPI应用主文件
     uvicorn main:app --reload --host 0.0.0.0 --port 8000
 
 生产环境:
-    gunicorn main:app -w 4 -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8000
+    gunicorn main:app -w 1 -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8000
 """
 
 import os
@@ -19,10 +19,10 @@ from pathlib import Path
 project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from api.database.connection import AsyncDatabaseConnection
+from database import AsyncDatabaseConnection
 from config import Config
 import datetime
 
@@ -45,7 +45,11 @@ app = FastAPI(
     openapi_url="/openapi.json"
 )
 
-# 配置CORS中间件
+# JWT 认证中间件 — 必须先注册，作为内层（CORSMiddleware 必须是最外层）
+from middleware import jwt_auth_middleware
+app.middleware("http")(jwt_auth_middleware)
+
+# 配置CORS中间件 — 必须是执行链的最外层，拦截所有 OPTIONS 预检请求
 app.add_middleware(
     CORSMiddleware,
     allow_origins=config.CORS_ORIGINS,
@@ -117,19 +121,31 @@ async def health_check():
             detail=f"服务异常: {str(e)}"
         )
 
-# 导入路由模块
-# 注意：这里预留路由导入位置，后续添加具体路由模块
-# from api.routers import auth, resume, payment
+# 注册路由模块
+from routes.auth import router as auth_router
+from routes.resume import router as resume_router
+from routes.payment import router as payment_router
 
-# 注册路由
-# app.include_router(auth.router, prefix="/api/auth", tags=["认证"])
-# app.include_router(resume.router, prefix="/api/resume", tags=["简历"])
-# app.include_router(payment.router, prefix="/api/payment", tags=["支付"])
+api_router = APIRouter()
+api_router.include_router(auth_router, tags=["认证"])
+api_router.include_router(resume_router, tags=["简历"])
+api_router.include_router(payment_router, tags=["支付"])
+app.include_router(api_router)
 
 # 全局异常处理
+from utils.exceptions import AppError
+
+@app.exception_handler(AppError)
+async def app_error_handler(request, exc: AppError):
+    """应用异常处理 — 按异常自身的 http_status 返回"""
+    return JSONResponse(
+        status_code=exc.http_status,
+        content=exc.to_dict()
+    )
+
 @app.exception_handler(Exception)
 async def global_exception_handler(request, exc):
-    """全局异常处理"""
+    """全局异常处理 — 兜底未知异常"""
     return JSONResponse(
         status_code=500,
         content={

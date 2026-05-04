@@ -33,6 +33,17 @@ out/
 *.tmp
 *.temp
 
+# Claude Code 配置（含本地路径和权限，不提交）
+.claude/settings.json
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
 # 操作系统文件
 *.swp
 *.swo

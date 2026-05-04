@@ -24,16 +24,36 @@
             <p class="subtitle">基于您上传的简历和目标岗位要求，AI已完成全面诊断分析</p>
         </div>
 
-        <!-- 总体评级卡片（移除分数，保留文字描述） -->
+        <!-- 总体评级卡片 -->
         <div class="rating-card">
             <div class="rating-overall">
                 <span>总体评级:</span>
-                <span class="score-badge score-good" id="overallRating">合格</span>
+                <span class="score-badge" id="overallRating">--</span>
             </div>
-            <p class="rating-desc" id="overallDesc">
-                您的简历整体质量合格，但在岗位匹配度和技能专业度方面有较大提升空间。
-                建议根据下方具体建议进行优化，以提升简历竞争力。
-            </p>
+            <p class="rating-desc" id="overallDesc">正在加载诊断结果...</p>
+        </div>
+
+        <!-- 关键词匹配分析 -->
+        <div class="result-card" id="keywordCard" style="display:none;">
+            <div class="overview-card-header">
+                <div class="overview-card-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div>
+                    <h2 class="overview-card-title">关键词匹配分析</h2>
+                    <p class="overview-card-subtitle">ATS系统根据岗位关键词进行初筛，<strong>缺失关键词</strong>可能导致简历被淘汰</p>
+                </div>
+            </div>
+            <div class="keyword-section">
+                <div class="keyword-group">
+                    <h4 class="keyword-group-title"><i class="fas fa-check-circle"></i> 已匹配关键词</h4>
+                    <div class="keyword-tags" id="matchingKeywords"></div>
+                </div>
+                <div class="keyword-group">
+                    <h4 class="keyword-group-title miss"><i class="fas fa-times-circle"></i> 缺失关键词 <span style="font-weight:400;font-size:0.85rem;color:var(--gray-500);">（优先补充）</span></h4>
+                    <div class="keyword-tags" id="missingKeywords"></div>
+                </div>
+            </div>
         </div>
 
         <!-- 诊断结果卡片 -->

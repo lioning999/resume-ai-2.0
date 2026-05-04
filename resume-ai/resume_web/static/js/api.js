@@ -68,6 +68,10 @@
  */
 // 根据当前环境自动选择API基础URL
 const baseUrl = (() => {
+    if (window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1") {
+        return "http://127.0.0.1:8000";
+    }
     return "https://ai.zgnongda.cn";
 })();
 
@@ -144,12 +148,25 @@ export async function callApi(endpoint, options = {}) {
         console.log('[API-DEBUG] callApi() 未找到token，endpoint:', endpoint);
     }
     
+    const fullUrl = baseUrl + endpoint;
+    console.log('[API-DEBUG] callApi() 发起请求:', {
+        fullUrl: fullUrl,
+        method: options.method || 'GET',
+        headers: options.headers ? Object.keys(options.headers) : [],
+        bodyLength: options.body ? options.body.length : 0
+    });
+
     try {
-        const response = await fetch(baseUrl + endpoint, options);
+        const response = await fetch(fullUrl, options);
         const data = await handleResponse(response);
         return data;
     } catch (error) {
-        // 上报错误
+        console.error('[API-DEBUG] callApi() fetch失败:', {
+            fullUrl: fullUrl,
+            errorName: error.name,
+            errorMessage: error.message,
+            errorStack: error.stack?.substring(0, 300)
+        });
         reportError(error);
         throw error;
     }
@@ -267,7 +284,7 @@ export async function wechatLogin(code) {
         body: JSON.stringify({code: code})
     });
     
-    if (!data.code || data.code !== 0 || !data.data || !data.data.token) {
+    if (!data.data || !data.data.token) {
         throw new Error('登录失败：未收到有效的访问令牌');
     }
     
@@ -321,13 +338,13 @@ export async function getMemberInfo() {
     const url = `/auth/info?t=${timestamp}`;
     
     const result = await callApi(url, { });
-    
+
     console.log('[MEMBER-DEBUG] getMemberInfo() 返回结果:', {
         success: !!result,
         hasData: !!result
     });
-    
-    return result;
+
+    return result.data || result;
 }
 
 // ---------- 上传简历 ----------
@@ -500,7 +517,7 @@ export async function createOrder(plan) {
  * 条件或者场景：用户必须至少有一次优化次数（optimize_remain > 0），必须使用stream=true参数
  * 禁止：禁止在非流式模式下调用此接口，禁止在流式过程中中断连接后重试（会重复扣减）
  */
-export async function optimizeResumeStream(resumeText, version = "A", onData, onComplete, onError) {
+export async function optimizeResumeStream(resumeText, version = "A", jobDescription = "", fixList = null, onData, onComplete, onError) {
     // 参数校验
     if (!resumeText || typeof resumeText !== 'string') {
         const error = new Error('简历文本不能为空且必须为字符串');
@@ -547,19 +564,34 @@ export async function optimizeResumeStream(resumeText, version = "A", onData, on
             body: JSON.stringify({
                 resume_text: resumeText,
                 version: version,
-                stream: true
+                stream: true,
+                job_description: jobDescription,
+                fix_list: fixList
             })
         });
         
         if (!response.ok) {
-            const error = new Error(`HTTP error! status: ${response.status}`);
+            let message = `HTTP error! status: ${response.status}`;
+            try {
+                const errorBody = await response.json();
+                if (errorBody.message) {
+                    message = errorBody.message;
+                } else if (errorBody.detail) {
+                    message = typeof errorBody.detail === 'string' ? errorBody.detail : JSON.stringify(errorBody.detail);
+                }
+            } catch (_) {
+                // response body is not JSON, use default message
+            }
+            const error = new Error(message);
             reportError(error);
-            throw error;
+            onError(error);
+            return;
         }
         
         const reader = response.body.getReader();
         let buffer = '';
         let chunkCount = 0;
+        let receivedDoneEvent = false;
         
         console.log('开始读取流式响应...');
         
@@ -568,6 +600,10 @@ export async function optimizeResumeStream(resumeText, version = "A", onData, on
             
             if (done) {
                 console.log('流式响应读取完成');
+                if (!receivedDoneEvent) {
+                    console.warn('流结束但未收到 done 事件，视为异常结束');
+                    onError(new Error('AI优化服务连接异常断开'));
+                }
                 break;
             }
             
@@ -605,6 +641,7 @@ export async function optimizeResumeStream(resumeText, version = "A", onData, on
 
                             if (data.event === 'done') {
                                 console.log('收到完成事件，剩余次数:', data.optimize_remain);
+                                receivedDoneEvent = true;
                                 onComplete(data.optimize_remain);
                                 return;
                             }
@@ -623,6 +660,7 @@ export async function optimizeResumeStream(resumeText, version = "A", onData, on
                             // 向后兼容旧格式的结束信号
                             if (data.end) {
                                 console.log('收到结束信号（旧格式），剩余次数:', data.optimize_remain);
+                                receivedDoneEvent = true;
                                 onComplete(data.optimize_remain);
                                 return;
                             }

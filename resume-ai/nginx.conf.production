@@ -1,0 +1,215 @@
+user www-data;
+worker_processes auto;
+pid /run/nginx.pid;
+error_log /var/log/nginx/error.log;
+include /etc/nginx/modules-enabled/*.conf;
+
+events {
+    worker_connections 1024;
+    multi_accept on;
+}
+
+http {
+    ##
+    # 基础设置
+    ##
+    sendfile on;
+    tcp_nopush on;
+    tcp_nodelay on;
+    keepalive_timeout 65;
+    types_hash_max_size 2048;
+    server_tokens off;
+
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    ##
+    # SSL 设置
+    ##
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers on;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    ##
+    # 日志设置
+    ##
+    access_log /var/log/nginx/access.log;
+    error_log /var/log/nginx/error.log;
+
+    ##
+    # Gzip 压缩
+    ##
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 6;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;
+
+    ##
+    # 虚拟主机配置
+    ##
+
+    # ==================== 1. HTTP 强制跳转 HTTPS ====================
+    server {
+        listen 80;
+        server_name zgnongda.cn www.zgnongda.cn ai.zgnongda.cn;
+        return 301 https://$host$request_uri;
+    }
+
+    # ==================== 2. 非 www 主域名跳转 ====================
+    server {
+        listen 443 ssl http2;
+        server_name zgnongda.cn;
+
+        ssl_certificate /etc/nginx/cert/zgnongda.cn.pem;
+        ssl_certificate_key /etc/nginx/cert/zgnongda.cn.key;
+
+        return 301 https://www.zgnongda.cn$request_uri;
+    }
+
+    # ==================== 3. 主站点：www.zgnongda.cn ====================
+    server {
+        listen 443 ssl http2;
+        server_name www.zgnongda.cn;
+
+        ssl_certificate /etc/nginx/cert/zgnongda.cn.pem;
+        ssl_certificate_key /etc/nginx/cert/zgnongda.cn.key;
+
+        root /var/local;
+        index yanda/index.html;
+
+        location / {
+            try_files $uri $uri/ =404;
+        }
+
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    }
+
+    # ==================== 4. AI 子域名：ai.zgnongda.cn（简历分析系统）====================
+    server {
+        listen 443 ssl http2;
+        server_name ai.zgnongda.cn;
+
+        # ⚠️ 证书路径 - 确保文件存在
+        ssl_certificate /etc/nginx/cert/ai.zgnongda.cn.pem;
+        ssl_certificate_key /etc/nginx/cert/ai.zgnongda.cn.key;
+
+        # 前端根目录
+        root /var/local/resume-ai/resume_web;
+        index index.html;
+
+        # 前端静态文件 - SPA 路由支持
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+
+        # 静态文件缓存优化（生产级配置）
+        location ~* \.(css|js|png|jpg|jpeg|gif|ico|woff|woff2|ttf|svg)$ {
+            expires 1d;
+            add_header Cache-Control "public, max-age=86400";
+            add_header Vary Accept-Encoding;
+            
+            # 开启gzip压缩
+            gzip_static on;
+            gzip_types text/css application/javascript;
+            
+            # 安全头部
+            add_header X-Content-Type-Options "nosniff";
+            
+            # 尝试文件，如果不存在则404
+            try_files $uri =404;
+        }
+
+        # ==================== 后端 API 代理 ====================
+        
+        # 认证接口（前缀匹配，优先级高于正则）
+        location ^~ /auth/ {
+            proxy_pass http://127.0.0.1:8000/auth/;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_read_timeout 300s;
+            proxy_connect_timeout 300s;
+        }
+
+        # 微信回调接口（精确匹配，优先级最高）
+        location = /callback/wechat {
+            proxy_pass http://127.0.0.1:8000/auth/callback/wechat;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_read_timeout 300s;
+            proxy_connect_timeout 300s;
+            
+            # 记录微信回调日志（生产环境可移除）
+            access_log /var/log/nginx/wechat_callback.log;
+        }
+
+        # 简历接口（前缀匹配，优先级高于正则）
+        location ^~ /resume/ {
+            proxy_pass http://127.0.0.1:8000/resume/;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_read_timeout 300s;
+            proxy_connect_timeout 300s;
+            proxy_buffering off;
+            proxy_cache off;
+            proxy_buffer_size 128k;
+            proxy_buffers 4 256k;
+        }
+
+        # 支付接口（前缀匹配，优先级高于正则）
+        location ^~ /pay/ {
+            proxy_pass http://127.0.0.1:8000/pay/;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_read_timeout 300s;
+            proxy_connect_timeout 300s;
+        }
+
+        # API 文档
+        location /docs {
+            proxy_pass http://127.0.0.1:8000/docs;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+        }
+
+        # OpenAPI JSON
+        location /openapi.json {
+            proxy_pass http://127.0.0.1:8000/openapi.json;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+        }
+
+        # 健康检查
+        location /health {
+            proxy_pass http://127.0.0.1:8000/health;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+        }
+
+        # ==================== 安全头 ====================
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+
+    # ⚠️ 不再 include 其他配置文件，避免证书路径冲突
+    # include /etc/nginx/conf.d/*.conf;
+    # include /etc/nginx/sites-enabled/*;
+}

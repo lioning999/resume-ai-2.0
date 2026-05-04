@@ -58,6 +58,14 @@
                 <i class="fab fa-weixin"></i>
                 <span>微信登录</span>
             </button>
+            <div id="testLoginArea" style="display:none; margin-top: 16px; border-top: 1px dashed #ccc; padding-top: 16px;">
+                <p style="color: #888; font-size: 13px; margin-bottom: 8px;">本地调试模式</p>
+                <input type="text" id="testUsername" placeholder="输入测试用户名" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; width: 180px; font-size: 14px;">
+                <button class="action-button" id="testLoginBtn" style="margin-top: 8px; background: #4CAF50;">
+                    <i class="fas fa-flask"></i>
+                    <span>本地测试登录</span>
+                </button>
+            </div>
         </div>
 
         <!-- 上传区域 -->
@@ -133,7 +141,7 @@
                 <i class="fas fa-download"></i>
                 <span>下载简历模板</span>
             </button>
-            <button class="secondary-button" id="viewExampleBtn">
+            <button class="secondary-button" id="logoutBtn">
                 <i class="fas fa-sign-out-alt"></i>
                 <span>退出登录</span>
             </button>

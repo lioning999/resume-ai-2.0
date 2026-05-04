@@ -13,7 +13,6 @@
  * - initDiagnosePage(): 诊断页面初始化
  * - initOptimizationPage(): 优化页面初始化
  * - initPaymentPage(): 支付页面初始化
- * - initPayokPage(): 支付成功页面初始化
  * - checkLogin(): 检查登录状态
  * - handleWechatCallback(): 处理微信登录回调
  * - updateCharCount(): 字符计数更新
@@ -74,6 +73,7 @@ import {
     renderFooterInfo,
     showError,
     showSuccess,
+    showConfirm,
     getQueryParam
 } from './components.js';
 
@@ -96,7 +96,7 @@ function init() {
             initPaymentPage();
             break;
         case 'payok.html':
-            initPayokPage();
+            // payok.html has its own inline initialization script
             break;
     }
 }
@@ -386,8 +386,8 @@ function initIndexPage() {
     }
 
     // 清空所有内容
-    function clearAll() {
-        if (confirm('确定要清空所有输入内容吗？')) {
+    async function clearAll() {
+        if (await showConfirm('确定要清空所有输入内容吗？')) {
             document.getElementById('jobDesc').value = '';
             document.getElementById('resumeFile').value = '';
             document.getElementById('uploadArea').style.display = 'block';
@@ -400,8 +400,8 @@ function initIndexPage() {
     }
 
     // 退出登录
-    function logout() {
-        if (confirm('确定要退出登录吗？')) {
+    async function logout() {
+        if (await showConfirm('确定要退出登录吗？')) {
             clearToken();
             sessionStorage.clear();
             window.location.href = 'index.html';
@@ -427,79 +427,58 @@ function initIndexPage() {
         `;
         
         modal.innerHTML = `
-            <div style="background: white; border-radius: 20px; padding: 20px; max-width: 400px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: slideUp 0.3s ease;">
-                <div style="text-align: center; margin-bottom: 15px;">
-                    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #4A90E2 0%, #5A6CE2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
-                        <i class="fas fa-brain" style="color: white; font-size: 20px;"></i>
+            <div class="diag-card">
+                <div class="diag-header">
+                    <div class="diag-spinner">
+                        <span class="diag-dot-bounce"></span>
+                        <span class="diag-dot-bounce"></span>
+                        <span class="diag-dot-bounce"></span>
                     </div>
-                    <h2 style="font-size: 1.2rem; font-weight: 600; color: #1E293B; margin-bottom: 8px;">AI智能诊断中</h2>
-                    <p style="color: #64748B; font-size: 0.85rem;">正在分析您的简历，预计需要 1 分钟</p>
+                    <h2>AI 诊断中</h2>
+                    <p>正在逐项分析，预计 30-60 秒</p>
                 </div>
-                
-                <div style="margin-bottom: 15px;">
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-                        <span style="font-size: 0.75rem; color: #64748B;">诊断进度</span>
-                        <span id="progressPercentage" style="font-size: 0.75rem; font-weight: 600; color: #4A90E2;">0%</span>
+
+                <div class="diag-bar-wrap">
+                    <div class="diag-bar-track">
+                        <div id="progressBar" class="diag-bar-fill"></div>
                     </div>
-                    <div style="width: 100%; height: 4px; background: #E2E8F0; border-radius: 4px; overflow: hidden;">
-                        <div id="progressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #4A90E2 0%, #5A6CE2 100%); border-radius: 4px; transition: width 0.5s ease;"></div>
-                    </div>
-                </div>
-                
-                <div style="margin-bottom: 15px;">
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-                        <span style="font-size: 0.75rem; color: #64748B;">剩余时间</span>
-                        <span id="countdown" style="font-size: 0.75rem; font-weight: 600; color: #4A90E2;">60秒</span>
+                    <div class="diag-bar-info">
+                        <span id="progressPercentage">5%</span>
+                        <span class="diag-sep">·</span>
+                        <span>已用时</span>
+                        <span id="countdown">—</span>
                     </div>
                 </div>
-                
-                <div id="diagnosisSteps" style="margin-bottom: 15px;">
+
+                <div id="diagnosisSteps" class="diag-steps">
                     <div class="step-item" data-step="1">
-                        <div class="step-icon"><i class="fas fa-file-alt"></i></div>
-                        <div class="step-content">
-                            <div class="step-title">解析简历格式</div>
-                            <div class="step-status">准备中...</div>
-                        </div>
+                        <div class="step-indicator"><span class="step-icon-svg">📄</span></div>
+                        <div class="step-body"><span class="step-label">简历解析</span></div>
                     </div>
                     <div class="step-item" data-step="2">
-                        <div class="step-icon"><i class="fas fa-user"></i></div>
-                        <div class="step-content">
-                            <div class="step-title">分析基本信息</div>
-                            <div class="step-status">准备中...</div>
-                        </div>
+                        <div class="step-indicator"><span class="step-badge">P0</span></div>
+                        <div class="step-body"><span class="step-label">内容完整性</span></div>
                     </div>
                     <div class="step-item" data-step="3">
-                        <div class="step-icon"><i class="fas fa-code"></i></div>
-                        <div class="step-content">
-                            <div class="step-title">评估技能信息</div>
-                            <div class="step-status">准备中...</div>
-                        </div>
+                        <div class="step-indicator"><span class="step-badge">P1</span></div>
+                        <div class="step-body"><span class="step-label">技能匹配度</span></div>
                     </div>
                     <div class="step-item" data-step="4">
-                        <div class="step-icon"><i class="fas fa-graduation-cap"></i></div>
-                        <div class="step-content">
-                            <div class="step-title">审核学历背景</div>
-                            <div class="step-status">准备中...</div>
-                        </div>
+                        <div class="step-indicator"><span class="step-badge">P0</span></div>
+                        <div class="step-body"><span class="step-label">经验说服力</span></div>
                     </div>
                     <div class="step-item" data-step="5">
-                        <div class="step-icon"><i class="fas fa-briefcase"></i></div>
-                        <div class="step-content">
-                            <div class="step-title">分析项目经验</div>
-                            <div class="step-status">准备中...</div>
-                        </div>
+                        <div class="step-indicator"><span class="step-badge">P2</span></div>
+                        <div class="step-body"><span class="step-label">业务契合度</span></div>
                     </div>
                     <div class="step-item" data-step="6">
-                        <div class="step-icon"><i class="fas fa-chart-line"></i></div>
-                        <div class="step-content">
-                            <div class="step-title">生成诊断报告</div>
-                            <div class="step-status">准备中...</div>
-                        </div>
+                        <div class="step-indicator"><span class="step-badge">P2</span></div>
+                        <div class="step-body"><span class="step-label">竞争力差异化</span></div>
                     </div>
-                </div>
-                
-                <div style="text-align: center;">
-                    <p style="color: #94A3B8; font-size: 0.75rem;">请勿关闭此窗口，诊断正在进行中...</p>
+                    <div class="step-item" data-step="7">
+                        <div class="step-indicator"><span class="step-icon-svg">📊</span></div>
+                        <div class="step-body"><span class="step-label">生成诊断报告</span></div>
+                    </div>
                 </div>
             </div>
         `;
@@ -509,73 +488,92 @@ function initIndexPage() {
         // 添加样式
         const style = document.createElement('style');
         style.textContent = `
-            @keyframes fadeIn {
-                from { opacity: 0; }
-                to { opacity: 1; }
+            @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+            @keyframes dotBounce { 0%,100% { transform: scale(0.55); opacity: 0.35; } 50% { transform: scale(1); opacity: 1; } }
+
+            .diag-card {
+                background: #fff; border-radius: 18px; padding: 22px 20px 16px;
+                max-width: 340px; width: 90%;
+                box-shadow: 0 4px 24px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04);
+                animation: slideUp 0.35s ease;
             }
-            @keyframes slideUp {
-                from { 
-                    opacity: 0;
-                    transform: translateY(20px);
-                }
-                to { 
-                    opacity: 1;
-                    transform: translateY(0);
-                }
+            .diag-header {
+                text-align: center; margin-bottom: 14px;
             }
-            .step-item {
-                display: flex;
-                align-items: center;
+            .diag-header h2 {
+                font-size: 0.95rem; font-weight: 600; color: #1E293B; margin: 8px 0 2px;
+            }
+            .diag-header p {
+                font-size: 0.72rem; color: #94A3B8; margin: 0;
+            }
+            .diag-spinner {
+                display: flex; gap: 5px; justify-content: center; padding: 4px 0;
+            }
+            .diag-dot-bounce {
+                width: 6px; height: 6px; border-radius: 50%; background: #4A90E2;
+                animation: dotBounce 1.2s ease-in-out infinite;
+            }
+            .diag-dot-bounce:nth-child(2) { animation-delay: 0.15s; }
+            .diag-dot-bounce:nth-child(3) { animation-delay: 0.3s; }
+
+            .diag-bar-wrap { margin-bottom: 12px; }
+            .diag-bar-track {
+                width: 100%; height: 3px; background: #F1F5F9; border-radius: 3px; overflow: hidden;
                 margin-bottom: 6px;
-                padding: 6px;
-                border-radius: 8px;
-                transition: all 0.3s ease;
             }
-            .step-item.active {
-                background: rgba(74, 144, 226, 0.1);
+            .diag-bar-fill {
+                width: 5%; height: 100%; background: linear-gradient(90deg, #4A90E2, #6366F1);
+                border-radius: 3px; transition: width 0.6s ease;
             }
-            .step-item.completed {
-                background: rgba(16, 185, 129, 0.1);
+            .diag-bar-info {
+                display: flex; align-items: center; gap: 5px;
+                font-size: 0.68rem; color: #94A3B8;
             }
-            .step-icon {
-                width: 24px;
-                height: 24px;
-                border-radius: 50%;
-                background: #E2E8F0;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                margin-right: 8px;
-                flex-shrink: 0;
-                transition: all 0.3s ease;
+            .diag-bar-info span:first-child { font-weight: 600; color: #4A90E2; }
+            .diag-sep { color: #CBD5E1; }
+
+            .diag-steps { display: flex; flex-direction: column; gap: 2px; }
+
+            .step-item {
+                display: flex; align-items: center; gap: 9px;
+                padding: 7px 10px; border-radius: 8px;
+                transition: all 0.35s ease;
             }
-            .step-item.active .step-icon {
-                background: #4A90E2;
-                color: white;
+            .step-item.active { background: #F5F9FF; }
+            .step-item.completed { opacity: 0.45; }
+
+            .step-indicator {
+                width: 26px; height: 26px; border-radius: 8px;
+                background: #F1F5F9; display: flex; align-items: center; justify-content: center;
+                flex-shrink: 0; transition: all 0.35s ease;
             }
-            .step-item.completed .step-icon {
-                background: #10B981;
-                color: white;
+            .step-item.active .step-indicator {
+                background: #4A90E2; color: #fff;
+                box-shadow: 0 2px 8px rgba(74,144,226,0.25);
             }
-            .step-content {
-                flex: 1;
+            .step-item.completed .step-indicator {
+                background: #ECFDF5; color: #10B981;
             }
-            .step-title {
-                font-size: 0.75rem;
-                font-weight: 500;
-                color: #1E293B;
-                margin-bottom: 1px;
-            }
-            .step-status {
-                font-size: 0.65rem;
+
+            .step-badge {
+                font-size: 0.58rem; font-weight: 700; letter-spacing: 0.3px;
                 color: #94A3B8;
             }
-            .step-item.active .step-status {
-                color: #4A90E2;
+            .step-item.active .step-badge { color: #fff; }
+            .step-item.completed .step-badge { color: #10B981; }
+
+            .step-icon-svg { font-size: 0.75rem; opacity: 0.5; }
+            .step-item.active .step-icon-svg { opacity: 1; }
+            .step-item.completed .step-icon-svg { filter: grayscale(1); }
+
+            .step-body { flex: 1; }
+            .step-label {
+                font-size: 0.76rem; font-weight: 500; color: #94A3B8;
+                transition: color 0.35s ease;
             }
-            .step-item.completed .step-status {
-                color: #10B981;
-            }
+            .step-item.active .step-label { color: #1E293B; }
+            .step-item.completed .step-label { color: #94A3B8; }
         `;
         document.head.appendChild(style);
         
@@ -615,23 +613,22 @@ function initIndexPage() {
 
     // 开始倒计时
     function startCountdown(duration, callback) {
-        let seconds = duration;
-        const countdownElement = document.getElementById('countdown');
-        
-        const interval = setInterval(() => {
-            if (seconds <= 0) {
-                clearInterval(interval);
+        let elapsed = 0;
+        const el = document.getElementById('countdown');
+        const step = 3;
+
+        const tick = () => {
+            elapsed += step;
+            if (elapsed >= duration) {
                 if (callback) callback();
                 return;
             }
-            
-            if (countdownElement) {
-                countdownElement.textContent = `${seconds}秒`;
-            }
-            seconds--;
-        }, 1000);
-        
-        return interval;
+            if (el) el.textContent = `${elapsed}秒`;
+            setTimeout(tick, step * 1000);
+        };
+        setTimeout(tick, step * 1000);
+
+        return { clear: () => {} };
     }
 
     // 启动诊断流程
@@ -642,7 +639,7 @@ function initIndexPage() {
         try {
             // 创建诊断模态框
             modal = createDiagnosisModal();
-            countdownInterval = startCountdown(60);
+            countdownInterval = startCountdown(80);
             
             // 诊断完成标志，用于防止进度回退
             let diagnosisCompleted = false;
@@ -667,18 +664,18 @@ function initIndexPage() {
             
             // 启动进度更新（与诊断并行执行）
             async function startProgressUpdate() {
-                await updateProgressStep(2, 20, 35, '正在分析...');
-                await updateProgressStep(3, 35, 50, '正在评估...');
-                await updateProgressStep(4, 50, 65, '正在审核...');
-                await updateProgressStep(5, 65, 80, '正在分析...');
-                
-                // 如果诊断已完成，跳过最后一步
+                await updateProgressStep(1, 5, 15, '简历解析');
+                await updateProgressStep(2, 15, 28, '内容完整性');
+                await updateProgressStep(3, 28, 42, '技能匹配度');
+                await updateProgressStep(4, 42, 56, '经验说服力');
+                await updateProgressStep(5, 56, 70, '业务契合度');
+                await updateProgressStep(6, 70, 85, '竞争力差异化');
                 if (diagnosisCompleted) return;
-                updateDiagnosisProgress(6, 80, '正在生成...');
+                updateDiagnosisProgress(6, 85, '分析完成');
             }
-            
+
             // 开始诊断流程
-            updateDiagnosisProgress(1, 0, '正在解析...');
+            updateDiagnosisProgress(1, 5, '正在解析...');
             const resumeText = await uploadResume(file);
             console.log('清洗后的简历内容:', resumeText);
             
@@ -692,16 +689,17 @@ function initIndexPage() {
             // 标记诊断已完成
             diagnosisCompleted = true;
             
-            // 清理定时器
-            clearInterval(countdownInterval);
+            // 清理计时器
+            countdownInterval = null;
             
             // 存储结果
             sessionStorage.setItem('diagnoseResult', JSON.stringify(result.diagnose_result));
             sessionStorage.setItem('diagnoseRemain', result.diagnose_remain);
             sessionStorage.setItem('resumeText', resumeText);
+            sessionStorage.setItem('jobDescription', job);
             
             // 完成进度显示
-            updateDiagnosisProgress(6, 100, '生成完成');
+            updateDiagnosisProgress(7, 100, '完成');
             
             // 等待进度更新完成（如果还没完成） - 但诊断已完成标志会阻止它更新进度
             await progressUpdate;
@@ -716,7 +714,7 @@ function initIndexPage() {
         } catch (error) {
             // 错误处理：清理资源
             if (countdownInterval) {
-                clearInterval(countdownInterval);
+                countdownInterval = null;
             }
             if (modal) {
                 modal.remove();
@@ -729,16 +727,41 @@ function initIndexPage() {
     let fileUploaded = false;
     let currentFile = null;
 
+    // ── 本地测试模式 ──
+    const isLocalhost = window.location.hostname === 'localhost' ||
+                        window.location.hostname === '127.0.0.1';
+    if (isLocalhost) {
+        const testLoginArea = document.getElementById('testLoginArea');
+        if (testLoginArea) testLoginArea.style.display = 'block';
+
+        document.getElementById('testLoginBtn')?.addEventListener('click', async () => {
+            const username = document.getElementById('testUsername').value.trim() || 'default';
+            const btn = document.getElementById('testLoginBtn');
+            btn.disabled = true;
+            btn.querySelector('span').textContent = '登录中...';
+
+            try {
+                const result = await wechatLogin(`test_${username}`);
+                // 获取会员信息并切换 UI
+                const info = await getMemberInfo();
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('uploadSection').style.display = 'block';
+                document.getElementById('memberBadge').style.display = 'flex';
+                document.getElementById('memberBadgeText').textContent =
+                    `${info.member_type === 'paid' ? '付费会员' : '免费会员'} · 剩余诊断${info.diagnose_remain}次`;
+            } catch (err) {
+                alert('本地测试登录失败: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.querySelector('span').textContent = '本地测试登录';
+            }
+        });
+    }
+
     // 绑定事件
     document.getElementById('wechatLoginBtn')?.addEventListener('click', () => {
-        // 生产环境配置
-        const PRODUCTION_URL = "https://ai.zgnongda.cn"; // 生产环境域名
-        
-        // 根据环境选择微信AppID
-        const appid = 'wx80d6e598376b5601'; // 统一使用同一个AppID
-        
-        // 生成重定向URI
-        const redirectUri = encodeURIComponent(`${PRODUCTION_URL}/auth/callback/wechat`);
+        const appid = 'wx80d6e598376b5601';
+        const redirectUri = encodeURIComponent(`${window.location.origin}/auth/callback/wechat`);
         const state = 'STATE';
         
         // 生成微信授权URL
@@ -761,7 +784,56 @@ function initIndexPage() {
     uploadArea.addEventListener('drop', handleDrop);
     resumeFile.addEventListener('change', handleFileSelect);
     clearAllBtn.addEventListener('click', clearAll);
-    document.getElementById('viewExampleBtn')?.addEventListener('click', logout);
+    document.getElementById('logoutBtn')?.addEventListener('click', logout);
+    document.getElementById('downloadTemplateBtn')?.addEventListener('click', () => {
+        const template = `个人简历
+
+【基本信息】
+姓名：
+性别：
+出生年月：
+联系电话：
+电子邮箱：
+毕业院校：
+专业：          学历：
+毕业时间：
+
+【求职意向】
+期望职位：
+期望城市：
+期望薪资：
+
+【教育背景】
+20XX.09 - 20XX.06  XX大学  XX专业  本科/硕士
+主修课程：
+
+【实习经历】
+20XX.XX - 20XX.XX  XX公司  XX岗位
+-
+-
+
+【项目经历】
+20XX.XX - 20XX.XX  XX项目
+项目描述：
+个人职责：
+-
+-
+
+【技能证书】
+-
+-
+
+【自我评价】
+-
+- `;
+        const blob = new Blob([template], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '简历模板.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+    });
 
     // 绑定生成按钮点击事件
     uploadBtn.addEventListener('click', async () => {
@@ -863,47 +935,95 @@ function initDiagnosePage() {
             const passList = document.getElementById('passList');
             const improveList = document.getElementById('improveList');
             const suggestionList = document.getElementById('suggestionList');
-            
+
             if (!passList || !improveList || !suggestionList) {
                 console.error('找不到诊断结果列表元素');
                 return;
             }
-            
+
             passList.innerHTML = '';
             improveList.innerHTML = '';
             suggestionList.innerHTML = '';
 
+            // ── 关键词匹配分析 ──
+            const keywordCard = document.getElementById('keywordCard');
+            const matchingKwEl = document.getElementById('matchingKeywords');
+            const missingKwEl = document.getElementById('missingKeywords');
+            const hasMatching = diagnoseResult.matching_keywords && diagnoseResult.matching_keywords.length > 0;
+            const hasMissing = diagnoseResult.missing_keywords && diagnoseResult.missing_keywords.length > 0;
+
+            if (keywordCard && (hasMatching || hasMissing)) {
+                keywordCard.style.display = '';
+                if (matchingKwEl) {
+                    matchingKwEl.innerHTML = hasMatching
+                        ? diagnoseResult.matching_keywords.map(k => `<span class="keyword-tag match">${k}</span>`).join('')
+                        : '<span class="keyword-tag none">暂无匹配关键词</span>';
+                }
+                if (missingKwEl) {
+                    missingKwEl.innerHTML = hasMissing
+                        ? diagnoseResult.missing_keywords.map(k => `<span class="keyword-tag miss">${k}</span>`).join('')
+                        : '<span class="keyword-tag none">无缺失关键词</span>';
+                }
+            } else if (keywordCard) {
+                keywordCard.style.display = 'none';
+            }
+
+            // ── 总体评级 ──
+            const overallEl = document.getElementById('overallRating');
+            if (overallEl && diagnoseResult.overall) {
+                overallEl.textContent = diagnoseResult.overall;
+                overallEl.className = 'score-badge';
+                if (diagnoseResult.overall.includes('优秀')) {
+                    overallEl.classList.add('score-excellent');
+                } else if (diagnoseResult.overall.includes('合格')) {
+                    overallEl.classList.add('score-good');
+                } else {
+                    overallEl.classList.add('score-need-improve');
+                }
+            }
+
+            // ── 维度渲染 ──
             if (diagnoseResult && diagnoseResult.dimensions && Array.isArray(diagnoseResult.dimensions)) {
                 let passCount = 0;
                 let improveCount = 0;
-                
+
                 diagnoseResult.dimensions.forEach(d => {
                     if (!d || !d.name) return;
-                    
+
                     const li = document.createElement('li');
                     li.className = 'result-item';
-                    
-                    if (d.level === '优秀' || d.level === '良好') {
+
+                    const priorityBadge = d.priority
+                        ? `<span class="priority-badge priority-${d.priority.toLowerCase()}">${d.priority}</span>`
+                        : '';
+
+                    const issueQuote = d.issue_quote
+                        ? `<div class="issue-quote">${d.issue_quote}</div>`
+                        : '';
+
+                    if (d.level === '优秀') {
                         li.classList.add('success');
                         li.innerHTML = `
                             <div class="result-item-icon">
                                 <i class="fas fa-check"></i>
                             </div>
                             <div class="result-item-content">
-                                <div class="result-item-title">${d.name}：${d.level || '良好'}</div>
+                                <div class="result-item-title">${d.name}：${d.level || '优秀'}${priorityBadge}</div>
+                                ${issueQuote}
                                 <div class="result-item-desc">${d.suggestion || '表现良好'}</div>
                             </div>
                         `;
                         passList.appendChild(li);
                         passCount++;
                     } else {
-                        li.classList.add('error');
+                        li.classList.add(d.priority === 'P0' ? 'error' : 'warning');
                         li.innerHTML = `
                             <div class="result-item-icon">
-                                <i class="fas fa-times"></i>
+                                <i class="fas fa-${d.priority === 'P0' ? 'times' : 'exclamation-triangle'}"></i>
                             </div>
                             <div class="result-item-content">
-                                <div class="result-item-title">${d.name}：${d.level || '需改进'}</div>
+                                <div class="result-item-title">${d.name}：${d.level || '需改进'}${priorityBadge}</div>
+                                ${issueQuote}
                                 <div class="result-item-desc">${d.suggestion || '建议优化'}</div>
                             </div>
                         `;
@@ -916,45 +1036,28 @@ function initDiagnosePage() {
                 const improveCountEl = document.getElementById('improveCount');
                 if (passCountEl) passCountEl.textContent = `${passCount}项通过`;
                 if (improveCountEl) improveCountEl.textContent = `${improveCount}项待提升`;
+
+                // ── 优化建议总结 ──
+                if (diagnoseResult.summary) {
+                    const li = document.createElement('li');
+                    li.className = 'result-item';
+                    li.style.borderLeftColor = '#6C5CE7';
+                    li.innerHTML = `
+                        <div class="result-item-icon" style="color: #6C5CE7;">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                        <div class="result-item-content">
+                            <div class="result-item-title">综合建议</div>
+                            <div class="result-item-desc">${diagnoseResult.summary}</div>
+                        </div>
+                    `;
+                    suggestionList.appendChild(li);
+                }
             }
 
             const overallDescEl = document.getElementById('overallDesc');
             if (overallDescEl && diagnoseResult && diagnoseResult.summary) {
                 overallDescEl.textContent = diagnoseResult.summary;
-            }
-
-            if (diagnoseResult && diagnoseResult.suggestions && Array.isArray(diagnoseResult.suggestions)) {
-                diagnoseResult.suggestions.forEach((suggestion, index) => {
-                    if (!suggestion) return;
-                    
-                    const li = document.createElement('li');
-                    li.className = 'result-item';
-                    li.style.borderLeftColor = ['#6C5CE7', '#FFB86C', '#10B981'][index % 3];
-                    li.innerHTML = `
-                        <div class="result-item-icon" style="color: ${['#6C5CE7', '#FFB86C', '#10B981'][index % 3]};">
-                            <i class="fas fa-bullseye"></i>
-                        </div>
-                        <div class="result-item-content">
-                            <div class="result-item-title">${suggestion.title || '建议'}</div>
-                            <div class="result-item-desc">${suggestion.content || ''}</div>
-                        </div>
-                    `;
-                    suggestionList.appendChild(li);
-                });
-            } else if (diagnoseResult && diagnoseResult.summary) {
-                const li = document.createElement('li');
-                li.className = 'result-item';
-                li.style.borderLeftColor = '#6C5CE7';
-                li.innerHTML = `
-                    <div class="result-item-icon" style="color: #6C5CE7;">
-                        <i class="fas fa-bullseye"></i>
-                    </div>
-                    <div class="result-item-content">
-                        <div class="result-item-title">优化建议</div>
-                        <div class="result-item-desc">${diagnoseResult.summary}</div>
-                    </div>
-                `;
-                suggestionList.appendChild(li);
             }
         } catch (e) {
             console.error('renderDiagnoseResult 内部错误:', e);
@@ -972,7 +1075,11 @@ function initDiagnosePage() {
             // 更新页面显示
             document.getElementById('diagnoseRemain').textContent = info.diagnose_remain;
             document.getElementById('optimizeRemain').textContent = info.optimize_remain;
-            document.getElementById('optimizeBtnText').textContent = `一键优化简历 (剩余次数: ${info.optimize_remain})`;
+            if (info.optimize_remain > 0) {
+                document.getElementById('optimizeBtnText').textContent = `一键优化简历 (剩余次数: ${info.optimize_remain})`;
+            } else {
+                document.getElementById('optimizeBtnText').textContent = '次数不足，升级会员';
+            }
             
             // 同时更新 sessionStorage 中的数据
             sessionStorage.setItem('diagnoseRemain', info.diagnose_remain);
@@ -1065,10 +1172,32 @@ function initDiagnosePage() {
 }
 
 // 优化页面初始化
+
+    // ── 提取修复清单（P0/P1）──
+    function extractFixList(diagnoseResult) {
+        if (!diagnoseResult || !diagnoseResult.dimensions) return [];
+        return diagnoseResult.dimensions
+            .filter(d => d.priority === 'P0' || d.priority === 'P1')
+            .map(d => ({
+                dimension: d.name || '',
+                priority: d.priority || '',
+                issue: d.issue_quote || '',
+                direction: d.suggestion || ''
+            }));
+    }
+
 function initOptimizationPage() {
     // 检查登录状态
     if (!getToken()) {
         window.location.href = 'index.html';
+        return;
+    }
+
+    // 检查是否有优化数据（流式模式下优化文本尚未保存，需放行）
+    const storedOptimizedText = sessionStorage.getItem('optimizedText');
+    const isStreaming = sessionStorage.getItem('isStreaming') === 'true';
+    if (!storedOptimizedText && !isStreaming) {
+        window.location.href = 'diagnose.html';
         return;
     }
 
@@ -1172,9 +1301,21 @@ function initOptimizationPage() {
             try {
                 console.log(`第 ${i + 1} 次尝试优化简历...`);
                 
+                const jobDescription = sessionStorage.getItem('jobDescription') || '';
+                const diagnoseResult = (() => {
+                    try {
+                        const raw = sessionStorage.getItem('diagnoseResult');
+                        return raw ? JSON.parse(raw) : null;
+                    } catch (_) { return null; }
+                })();
+                const fixList = extractFixList(diagnoseResult);
+                console.log('优化参数: hasJD=' + !!jobDescription + ', fixCount=' + fixList.length);
+
                 await optimizeResumeStream(
                     resumeText, 
                     version,
+                    jobDescription,
+                    fixList,
                     (data) => {
                         // 处理流式数据
                         console.log('接收到流式数据:', data);
@@ -1247,6 +1388,14 @@ function initOptimizationPage() {
         const isStreaming = sessionStorage.getItem('isStreaming') === 'true';
         const resumeText = sessionStorage.getItem('resumeText');
         const version = sessionStorage.getItem('optimizeVersion') || 'A';
+        const jobDescription = sessionStorage.getItem('jobDescription') || '';
+        const diagnoseResult = (() => {
+            try {
+                const raw = sessionStorage.getItem('diagnoseResult');
+                return raw ? JSON.parse(raw) : null;
+            } catch (_) { return null; }
+        })();
+        const fixList = extractFixList(diagnoseResult);
 
         if (isStreaming && resumeText) {
             // 清除 streaming 标记
@@ -1299,11 +1448,17 @@ function initOptimizationPage() {
         downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>生成文件中...</span>';
 
         setTimeout(() => {
-            const blob = new Blob([optimizedResumeText], { type: 'text/plain;charset=utf-8' });
+            // 生成 Word 兼容 HTML 文档
+            const wordHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
+<head><meta charset="utf-8"><title>优化简历</title></head>
+<body>${optimizedResumeText.replace(/\n/g, '<br>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</body>
+</html>`;
+            const blob = new Blob([wordHtml], { type: 'application/msword;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '优化后的简历.txt';
+            a.download = '优化后的简历.doc';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1332,10 +1487,6 @@ function initOptimizationPage() {
     // 绑定事件
     document.getElementById('backHomeBtn')?.addEventListener('click', () => {
         window.location.href = 'index.html';
-    });
-
-    document.getElementById('backDiagnoseBtn')?.addEventListener('click', () => {
-        window.location.href = 'diagnose.html';
     });
 
     downloadBtn.addEventListener('click', handleDownload);
@@ -1464,7 +1615,7 @@ function initPaymentPage() {
             return null;
         }
         
-        const url = `/pay/events/${outTradeNo}`;
+        const url = `${baseUrl}/pay/events/${outTradeNo}`;
         const headers = {
             'Authorization': `Bearer ${token}`,
             'Accept': 'text/event-stream'
@@ -1691,13 +1842,7 @@ function initPaymentPage() {
         e.currentTarget.classList.add('selected');
     }
 
-    function disableOtherPaymentMethods() {
-        paymentMethods.forEach(method => {
-            if (method.dataset.method !== 'wechat') {
-                method.classList.add('disabled');
-            }
-        });
-    }
+    // MVP only supports WeChat Pay
 
     // 绑定事件
     document.querySelectorAll('.plan-card').forEach(card => {
@@ -1732,8 +1877,7 @@ function initPaymentPage() {
     
     updateSelectedPlanInfo();
     updatePayButton();
-    disableOtherPaymentMethods();
-    
+
     // 渲染页脚信息
     renderPageFooter('payment');
 }
@@ -1755,40 +1899,6 @@ function renderPageFooter(pageType) {
                 container.appendChild(footerInfo);
             }
         }
-    }
-}
-
-// 支付成功页面初始化
-function initPayokPage() {
-    const from = getQueryParam('from');
-    const resumeText = sessionStorage.getItem('resumeText');
-    
-    // 如果有简历文本，跳转到诊断页面进行优化
-    // 否则跳转到首页重新上传简历
-    if (resumeText && from !== 'diagnose') {
-        document.getElementById('countdownText').textContent = '正在跳转... 2秒后自动返回诊断页面，请点击"一键优化简历"按钮';
-        document.getElementById('primaryButton').href = 'diagnose.html';
-        document.getElementById('primaryButton').innerHTML = '<i class="fas fa-arrow-right"></i><span>前往诊断页面</span>';
-        
-        setTimeout(() => {
-            window.location.href = 'diagnose.html';
-        }, 8000);
-    } else if (from === 'diagnose') {
-        document.getElementById('countdownText').textContent = '正在跳转... 2秒后自动返回首页继续诊断';
-        document.getElementById('primaryButton').href = 'index.html';
-        document.getElementById('primaryButton').innerHTML = '<i class="fas fa-arrow-right"></i><span>返回首页</span>';
-        
-        setTimeout(() => {
-            window.location.href = 'index.html';
-        }, 8000);
-    } else {
-        document.getElementById('countdownText').textContent = '正在跳转... 2秒后自动返回首页，请重新上传简历进行优化';
-        document.getElementById('primaryButton').href = 'index.html';
-        document.getElementById('primaryButton').innerHTML = '<i class="fas fa-arrow-right"></i><span>前往首页</span>';
-        
-        setTimeout(() => {
-            window.location.href = 'index.html';
-        }, 8000);
     }
 }
 

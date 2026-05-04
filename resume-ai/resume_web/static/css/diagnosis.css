@@ -321,6 +321,94 @@
     color: var(--success);
 }
 
+/* ── 优先级徽章 ── */
+.priority-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    vertical-align: middle;
+}
+.priority-p0 {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+.priority-p1 {
+    background: #FEF3C7;
+    color: #D97706;
+}
+.priority-p2 {
+    background: #F3F4F6;
+    color: #6B7280;
+}
+
+/* ── 问题原文引用 ── */
+.issue-quote {
+    background: #FFF5F5;
+    border-left: 3px solid #FCA5A5;
+    padding: 8px 12px;
+    margin: 8px 0 4px;
+    font-size: 0.85rem;
+    color: #991B1B;
+    border-radius: 0 6px 6px 0;
+    line-height: 1.5;
+}
+.issue-quote::before {
+    content: "📝 原文: ";
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #DC2626;
+}
+
+/* ── 关键词匹配分析 ── */
+.keyword-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.keyword-group-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.keyword-group-title i {
+    color: var(--success);
+}
+.keyword-group-title.miss i {
+    color: var(--error);
+}
+.keyword-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.keyword-tag {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: var(--radius-full);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+.keyword-tag.match {
+    background: #D1FAE5 !important;
+    color: #065F46 !important;
+}
+.keyword-tag.miss {
+    background: #FEE2E2 !important;
+    color: #991B1B !important;
+}
+.keyword-tag.none {
+    background: #F3F4F6;
+    color: #9CA3AF;
+    font-style: italic;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
     .container {
