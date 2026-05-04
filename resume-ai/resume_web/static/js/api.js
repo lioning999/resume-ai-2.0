@@ -493,8 +493,8 @@ export async function queryOrder(outTradeNo) {
  */
 export async function createOrder(plan) {
     // 参数校验
-    if (!plan || typeof plan !== 'string') {
-        const error = new Error('套餐类型不能为空且必须为字符串');
+    if (!plan && plan !== 1 && plan !== 2) {
+        const error = new Error('套餐类型不能为空');
         reportError(error);
         throw error;
     }
