@@ -711,7 +711,7 @@ check_deployment() {
 
     # 如果配置了域名，也检查域名
     if grep -q "DOMAIN" "$BACKEND_DIR/.env" 2>/dev/null; then
-        DOMAIN=$(grep "^DOMAIN=" "$BACKEND_DIR/.env" | cut -d'=' -f2- | sed 's/^"\(.*\)"$/\1/')
+        DOMAIN=$(grep "^DOMAIN=" "$BACKEND_DIR/.env" | cut -d'=' -f2- | sed 's/^"\(.*\)"$/\1/' | sed 's|^https\?://||')
         check_url "https://$DOMAIN/health" "前端健康检查" || true
     fi
 
