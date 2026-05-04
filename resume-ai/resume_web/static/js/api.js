@@ -501,6 +501,7 @@ export async function createOrder(plan) {
     
     const data = await callApi('/pay/create-order', {
         method: "POST",
+        headers: {"Content-Type": "application/json"},
         body: JSON.stringify({plan: plan})
     });
     
