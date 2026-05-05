@@ -10,7 +10,7 @@
 @keyframes fa-spin{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}
 .fa-pulse{animation-name:fa-spin;animation-direction:alternate;animation-direction:var(--fa-animation-direction,alternate);animation-duration:1s;animation-duration:var(--fa-animation-duration,1s);animation-iteration-count:infinite;animation-iteration-count:var(--fa-animation-iteration-count,infinite);animation-timing-function:steps(8);animation-timing-function:var(--fa-animation-timing-function,steps(8))}
 
-.fa-file-alt:before,}
+.fa-file-alt:before{content:"\f15c"}
 .fa-sign-out-alt:before{content:"\f2f5"}
 .fa-comments:before{content:"\f086"}
 .fa-lightbulb:before{content:"\f0eb"}
@@ -20,9 +20,9 @@
 .fa-star:before{content:"\f005"}
 .fa-crown:before{content:"\f521"}
 .fa-file-upload:before{content:"\f574"}
-.fa-check-circle:before,}
-.fa-cloud-upload-alt:before,}
-.fa-shield-alt:before,}
+.fa-check-circle:before{content:"\f058"}
+.fa-cloud-upload-alt:before{content:"\f0ee"}
+.fa-shield-alt:before{content:"\f3ed"}
 .fa-layer-group:before{content:"\f5fd"}
 .fa-magnifying-glass-chart:before{content:"\e522"}
 .fa-clipboard-check:before{content:"\f46c"}
@@ -34,22 +34,22 @@
 .fa-shopping-cart:before{content:"\f07a"}
 .fa-clock:before{content:"\f017"}
 .fa-download:before{content:"\f019"}
-.fa-home:before,}
-.fa-bolt:before,}
+.fa-home:before{content:"\f015"}
+.fa-bolt:before{content:"\f0e7"}
 .fa-user-lock:before{content:"\f502"}
 .fa-credit-card:before{content:"\f09d"}
 .fa-search:before{content:"\f002"}
 .fa-copy:before{content:"\f0c5"}
-.fa-times:before,}
+.fa-times:before{content:"\f00d"}
 .fa-rocket:before{content:"\f135"}
 .fa-hand-peace:before{content:"\f25b"}
 .fa-sync-alt:before{content:"\f2f1"}
 .fa-spinner:before{content:"\f110"}
 .fa-building:before{content:"\f1ad"}
-.fa-magic:before,}
+.fa-magic:before{content:"\f0d0"}
 .fa-check:before{content:"\f00c"}
 .fa-briefcase:before{content:"\f0b1"}
-.fa-exclamation-triangle:before,}
-.fa-times-circle:before,}
-.fa-graduation-cap:before,}
+.fa-exclamation-triangle:before{content:"\f071"}
+.fa-times-circle:before{content:"\f057"}
+.fa-graduation-cap:before{content:"\f19d"}
 .fa-weixin:before{content:"\f1d7"}

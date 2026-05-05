@@ -33,6 +33,11 @@
             <p class="rating-desc" id="overallDesc">正在加载诊断结果...</p>
         </div>
 
+        <!-- 优先级引导 -->
+        <div class="priority-guide" id="priorityGuide" style="display:none;">
+            💡 <span id="priorityText">正在分析你的诊断结果...</span>
+        </div>
+
         <!-- 关键词匹配分析 -->
         <div class="result-card" id="keywordCard" style="display:none;">
             <div class="overview-card-header">
@@ -112,11 +117,15 @@
             </div>
         </div>
 
-        <!-- 主操作按钮 -->
-        <button class="action-button" id="optimizeBtn">
-            <i class="fas fa-magic"></i>
-            <span id="optimizeBtnText">一键优化简历 (剩余次数: 0)</span>
-        </button>
+        <!-- 底部 CTA 引导卡 -->
+        <div class="cta-card">
+            <h3>诊断完成 —— 下一步：AI 深度优化</h3>
+            <p>基于诊断结果，AI 会针对你的短板逐项修复，生成符合岗位要求的优化简历</p>
+            <button class="action-button" id="optimizeBtn" style="margin:0;">
+                <i class="fas fa-magic"></i>
+                <span id="optimizeBtnText">立即优化简历</span>
+            </button>
+        </div>
 
         <!-- 辅助按钮组 -->
         <div class="button-group">
@@ -131,5 +140,26 @@
     </div>
 
     <script type="module" src="static/js/main.js"></script>
+    <script>
+    // 动态渲染优先级引导
+    (function() {
+        try {
+            var raw = sessionStorage.getItem('diagnoseResult');
+            if (!raw) return;
+            var result = JSON.parse(raw);
+            if (!result.dimensions) return;
+            var badDims = result.dimensions.filter(function(d) { return d.level !== '优秀'; })
+                .sort(function(a, b) {
+                    var p = {'P0':0,'P1':1,'P2':2};
+                    return (p[a.priority]||9) - (p[b.priority]||9);
+                }).slice(0, 2);
+            if (badDims.length < 2) return;
+            var names = badDims.map(function(d) { return '「' + d.name + '」'; }).join(' 和 ');
+            document.getElementById('priorityText').textContent =
+                '你的简历在 ' + names + ' 两个维度最需要改善，建议优先关注这两个方向';
+            document.getElementById('priorityGuide').style.display = 'block';
+        } catch(e) {}
+    })();
+    </script>
 </body>
 </html>

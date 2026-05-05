@@ -21,6 +21,12 @@
             <h1>简历优化结果</h1>
             <p class="subtitle">AI根据目标岗位要求，为您生成专业优化的简历版本，并提供详细改进建议</p>
         </div>
+
+        <!-- 目的引言 -->
+        <div class="purpose-intro" id="purposeIntro" style="display:none;">
+            <span id="purposeIntroText">以下是根据你的诊断结果生成的优化简历</span>
+        </div>
+
         <!-- 优化结果展示 -->
         <div class="comparison-container">
             <!-- 优化后 -->
@@ -54,10 +60,45 @@
             </a>
         </div>
 
+        <!-- 面试辅导引导卡 -->
+        <div class="interview-cta-card">
+            <h3>简历优化完成！下一步：准备面试</h3>
+            <p class="cta-desc">基于你的优化简历，AI 已为你生成了个性化面试辅导内容</p>
+            <div class="cta-features">
+                <span>· 6 个面试官可能会问的高频问题</span>
+                <span>· 每个问题的回答策略和参考话术</span>
+                <span>· 面试前中后的完整备战指南</span>
+            </div>
+            <a class="interview-cta-btn" href="interview-hub.html">
+                进入面试辅导 →
+            </a>
+        </div>
+
         <!-- 页脚信息容器 -->
         <div id="footerContainer"></div>
     </div>
 
     <script type="module" src="static/js/main.js"></script>
+    <script>
+    // 动态渲染目的引言
+    (function() {
+        try {
+            var raw = sessionStorage.getItem('diagnoseResult');
+            if (!raw) return;
+            var result = JSON.parse(raw);
+            if (!result.dimensions) return;
+            var badDims = result.dimensions.filter(function(d) { return d.level !== '优秀'; })
+                .sort(function(a, b) {
+                    var p = {'P0':0,'P1':1,'P2':2};
+                    return (p[a.priority]||9) - (p[b.priority]||9);
+                }).slice(0, 3);
+            if (badDims.length === 0) return;
+            var names = badDims.map(function(d) { return d.name; }).join('、');
+            document.getElementById('purposeIntroText').textContent =
+                '以下是根据你的诊断结果（' + names + '维度短板）生成的优化简历，重点修复了这' + badDims.length + '个维度';
+            document.getElementById('purposeIntro').style.display = 'block';
+        } catch(e) {}
+    })();
+    </script>
 </body>
 </html>

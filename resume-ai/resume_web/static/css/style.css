@@ -415,9 +415,155 @@
     .upload-card {
         padding: 30px 20px;
     }
-    
+
     .action-button {
         padding: 16px 0;
         font-size: 1rem;
+    }
+}
+
+/* ══════════════════════════════════════════
+   价值预览区（首页未登录状态）
+   ══════════════════════════════════════════ */
+.preview-section {
+    margin-bottom: 24px;
+    padding: 36px 32px;
+    background: white;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    animation: slideUp 0.5s ease both;
+}
+
+.preview-section-title {
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.preview-section-title::before,
+.preview-section-title::after {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--gray-300);
+}
+
+.preview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.preview-card {
+    position: relative;
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 28px 16px 22px;
+    text-align: center;
+    transition: all var(--transition-base);
+    overflow: hidden;
+}
+
+.preview-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--transition-base);
+}
+
+.preview-card:hover::before {
+    transform: scaleX(1);
+}
+
+.preview-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: transparent;
+    background: white;
+}
+
+.preview-card-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 14px;
+    line-height: 1;
+}
+
+.preview-card-icon.coral  { background: #FFF0EE; color: #E8453C; }
+.preview-card-icon.teal   { background: #EDF7F4; color: #1A7A6B; }
+.preview-card-icon.amber  { background: #FFF8E7; color: #E8A020; }
+.preview-card-icon.purple { background: #F0EBFF; color: #6B4ED4; }
+
+.preview-card h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: 8px;
+}
+
+.preview-card p {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    line-height: 1.55;
+}
+
+.preview-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 36px;
+    background: linear-gradient(135deg, #E8453C 0%, #F5574C 100%);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-full);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-base);
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(232, 69, 60, 0.25);
+}
+
+.preview-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(232, 69, 60, 0.4);
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+    .preview-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .preview-grid {
+        grid-template-columns: 1fr;
+    }
+    .preview-section {
+        padding: 24px 16px;
+    }
+    .preview-section-title {
+        font-size: 0.95rem;
     }
 }

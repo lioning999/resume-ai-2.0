@@ -132,6 +132,7 @@ function initIndexPage() {
                 });
                 
                 document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('previewSection').style.display = 'none';
                 document.getElementById('uploadSection').style.display = 'block';
                 document.getElementById('memberBadge').style.display = 'flex';
                 document.getElementById('memberBadgeText').textContent = `${info.member_type === 'paid' ? '付费会员' : '免费会员'} · 剩余诊断${info.diagnose_remain}次`;
@@ -156,6 +157,7 @@ function initIndexPage() {
     // 显示登录界面
     function showLogin() {
         document.getElementById('loginSection').style.display = 'block';
+        document.getElementById('previewSection').style.display = 'block';
         document.getElementById('uploadSection').style.display = 'none';
         document.getElementById('memberBadge').style.display = 'none';
     }

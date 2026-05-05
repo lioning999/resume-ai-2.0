@@ -665,3 +665,72 @@
         gap: 12px;
     }
 }
+
+/* ══════════════════════════════════════════
+   目的引言 + 面试辅导引导卡
+   ══════════════════════════════════════════ */
+.purpose-intro {
+    padding: 16px 20px;
+    background: #FFF8E7;
+    border-radius: var(--radius-md);
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+    color: #8B6914;
+    line-height: 1.6;
+    border-left: 3px solid #E8A020;
+}
+
+.interview-cta-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin: 32px 0 24px;
+    border: 2px solid #F5574C;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+}
+
+.interview-cta-card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin-bottom: 8px;
+}
+
+.interview-cta-card .cta-desc {
+    font-size: 0.9rem;
+    color: var(--gray-500);
+    margin-bottom: 14px;
+    line-height: 1.6;
+}
+
+.interview-cta-card .cta-features {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    font-size: 0.88rem;
+    color: var(--gray-700);
+}
+
+.interview-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 36px;
+    background: linear-gradient(135deg, #E8453C, #F5574C);
+    color: #fff;
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all var(--transition-base);
+    box-shadow: 0 4px 14px rgba(232,69,60,0.25);
+}
+
+.interview-cta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(232,69,60,0.4);
+    color: #fff;
+}
