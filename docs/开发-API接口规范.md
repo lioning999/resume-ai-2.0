@@ -8,6 +8,51 @@
 
 ---
 
+## 🔧 前端 API 调用规范（强制）
+
+**所有后端 API 调用必须集中在 `api.js`，其他 JS 文件禁止直接使用 `fetch()` 调用后端接口。**
+
+### JS 加载模式
+
+参照 `index.html` 的加载方式：
+
+```html
+<!-- index.html — 只加载一个入口模块 -->
+<script type="module" src="/static/js/main.js"></script>
+```
+
+- `main.js`（入口模块）通过 `import` 导入 `api.js` 和 `components.js`
+- `api.js` 封装所有后端 API 调用，每个接口一个导出函数，附带简短注释说明用途
+- `components.js` 封装纯 UI 组件（弹窗、提示等），不涉及网络请求
+- 页面级别的 JS（如 `interview-hub.js`）同样使用 `type="module"` 加载，通过 `import` 调用 `api.js`
+- 如需在 HTML `onclick` 中使用模块内函数，在模块底部挂到 `window` 上（如 `window.openDetail = openDetail`）
+
+### api.js 接口清单
+
+| 函数 | 用途 |
+|------|------|
+| `callApi(endpoint, options)` | 统一 fetch 封装（自动加 token、baseUrl、错误处理） |
+| `getToken()` | 从 sessionStorage 读取 JWT |
+| `setToken(token)` | 写入 JWT 到 sessionStorage |
+| `clearToken()` | 清除 JWT |
+| `wechatLogin(code)` | POST /auth/wechat-login |
+| `exchangeAuthCode(code)` | POST /auth/exchange |
+| `getMemberInfo()` | GET /auth/info |
+| `uploadResume(file)` | POST /resume/upload |
+| `diagnoseResume(jobDesc, resumeText)` | POST /resume/diagnose |
+| `optimizeResumeStream(resumeText, version, jobDesc, fixList, onData, onComplete, onError)` | POST /resume/optimize (SSE) |
+| `createOrder(plan)` | POST /pay/create-order |
+| `queryOrder(outTradeNo)` | GET /pay/order-status/{out_trade_no} |
+| `fetchInterviewQuestions(resumeText, jobDescription)` | POST /resume/interview-questions |
+
+### 禁止事项
+
+- ❌ 禁止在 `api.js` 以外的任何 JS 文件中直接调用 `fetch()` 访问后端
+- ❌ 禁止在 HTML 中通过 `<script>` 标签加载 `api.js`（应通过 `import` 使用）
+- ❌ 禁止在非模块脚本中硬编码 `baseUrl` 或 token 拼接
+
+---
+
 ## 📋 接口总览
 
 ### 认证要求总览
@@ -20,6 +65,7 @@
 | 上传简历 | POST /resume/upload | ✅ Bearer Token | 上传PDF/DOCX文件 |
 | 诊断简历 | POST /resume/diagnose | ✅ Bearer Token | AI诊断简历 |
 | 优化简历 | POST /resume/optimize | ✅ Bearer Token | AI优化简历（支持SSE） |
+| 生成面试题 | POST /resume/interview-questions | ✅ Bearer Token | AI基于简历+JD生成个性化面试题 |
 | 创建订单 | POST /pay/create-order | ✅ Bearer Token | 创建微信支付订单 |
 | 查询订单状态 | GET /pay/order-status/{out_trade_no} | ✅ Bearer Token | 查询订单支付状态 |
 | 支付事件SSE | GET /pay/events/{out_trade_no} | ✅ Bearer Token | 支付结果SSE推送 |
@@ -272,6 +318,45 @@ Authorization: Bearer <access_token>
 
 ---
 
+### POST /resume/interview-questions — 生成面试题
+
+**描述**：AI根据简历内容和目标岗位，生成6道个性化面试题，每道题含意图分析、难度标签、策略提示和参考话术。不扣减次数，仅需JWT鉴权。
+
+**请求体**：
+```json
+{
+  "resume_text": "简历全文（≥100字）",
+  "job_description": "岗位描述（≥20字）"
+}
+```
+
+**成功响应（200）**：
+```json
+{
+  "code": 200,
+  "data": {
+    "questions": [
+      {
+        "q": "面试问题",
+        "intent": "面试官意图（15字内）",
+        "difficulty": "必问/高频/基础",
+        "difficultyClass": "must/high/base",
+        "hint": "策略建议（50-100字）",
+        "reference": "参考话术（150-250字，第一人称）"
+      }
+    ]
+  },
+  "message": "生成成功"
+}
+```
+
+**错误响应**：
+- 400：参数非法或长度不足
+- 401：未提供有效token
+- 502：AI服务调用失败
+
+---
+
 ### POST /resume/optimize — 优化简历（支持SSE）
 
 **描述**：使用AI对简历进行优化，支持流式（SSE）和非流式两种模式。
@@ -491,6 +576,10 @@ class DiagnoseRequest(BaseModel):
     resume_text: str = Field(..., description="简历文本")
     job_description: str = Field(..., description="职位描述")
 
+class InterviewRequest(BaseModel):
+    resume_text: str = Field(..., min_length=100, description="简历文本")
+    job_description: str = Field(..., min_length=20, description="职位描述")
+
 class OptimizeRequest(BaseModel):
     resume_text: str = Field(..., max_length=10000, description="简历文本")
     version: str = Field(..., description="优化版本，只接受A/B/C（大小写均可）")
@@ -698,4 +787,9 @@ async function startSSE(url, payload, { onChunk, onDone, onError }) {
 **最后更新**：2026-05-03  
 **维护团队**：开发团队  
 **下次审查**：接口变更时  
-**关联文档**：[开发-北极星宪法.md](开发-北极星宪法.md)、[开发-系统架构总览.md](开发-系统架构总览.md)、[开发-数据库设计规范.md](开发-数据库设计规范.md)
+**关联文档**：[开发-架构宪法.md](开发-架构宪法.md)、[配置-数据库设计规范.md](配置-数据库设计规范.md)
+
+> **联动更新**：本文档任一模块（认证/简历/支付）新增或修改 API 时，必须同步检查：
+> - [开发-异常处理与错误码规范文档.md](开发-异常处理与错误码规范文档.md) — 对应模块的错误场景表
+> - [开发-架构宪法.md](开发-架构宪法.md) — 目录结构/技术栈/ADR
+> - [开发-前端页面流程与状态管理文档.md](开发-前端页面流程与状态管理文档.md) — 页面/JS模块/sessionStorage keys 清单
