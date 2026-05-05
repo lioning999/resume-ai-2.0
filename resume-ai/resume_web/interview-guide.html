@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面试准备指南 | AI智能生成</title>
+    <link rel="stylesheet" href="static/css/interview-guide.css">
+    <link rel="stylesheet" href="static/css/fa-minimal.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 返回按钮 -->
+        <a href="optimization.html" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            <span>返回优化结果</span>
+        </a>
+
+        <!-- 标题区域 -->
+        <div class="header">
+            <div class="header-badge">AI 智能生成</div>
+            <h1>面试准备指南</h1>
+            <p class="subtitle">基于你的简历内容和目标岗位，AI为你量身定制面试策略</p>
+            <div class="meta-info">
+                <span><i class="fas fa-briefcase"></i> Java开发工程师</span>
+                <span><i class="fas fa-building"></i> 应届生岗位</span>
+            </div>
+        </div>
+
+        <!-- Tab 导航 -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="questions">
+                <i class="fas fa-question-circle"></i>
+                <span>常见问题</span>
+                <small>6个高频问题</small>
+            </button>
+            <button class="tab-btn" data-tab="templates">
+                <i class="fas fa-file-alt"></i>
+                <span>回答模板</span>
+                <small>STAR框架</small>
+            </button>
+            <button class="tab-btn" data-tab="tips">
+                <i class="fas fa-lightbulb"></i>
+                <span>面试技巧</span>
+                <small>全方位策略</small>
+            </button>
+            <button class="tab-btn" data-tab="probation">
+                <i class="fas fa-rocket"></i>
+                <span>试用期指南</span>
+                <small>前3个月</small>
+            </button>
+        </div>
+
+        <!-- Tab 内容区 -->
+        <div class="tab-content" id="tabContent"></div>
+
+        <!-- 底部操作 -->
+        <div class="action-bar">
+            <button class="action-btn secondary" id="copyGuideBtn">
+                <i class="fas fa-copy"></i>
+                <span>复制全部内容</span>
+            </button>
+            <button class="action-btn primary" id="downloadGuideBtn">
+                <i class="fas fa-download"></i>
+                <span>下载面试指南</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+    // ── 模拟数据 ──
+    const mockData = {
+        questions: [
+            {
+                q: "请做一个简单的自我介绍",
+                intent: "考察表达能力、逻辑性和与岗位的匹配度",
+                difficulty: "必问",
+                hint: "控制在1-2分钟，按「教育背景→技术栈→项目经历→求职动机」结构展开，不要复述简历"
+            },
+            {
+                q: "你在项目中遇到的最大技术挑战是什么？怎么解决的？",
+                intent: "深挖项目真实性和解决问题的能力",
+                difficulty: "高频",
+                hint: "选一个最有亮点的项目，按STAR框架讲：情境→任务→行动→结果。强调你个人的贡献"
+            },
+            {
+                q: "说说你对Spring框架的理解",
+                intent: "考察Java基础知识的扎实程度",
+                difficulty: "基础",
+                hint: "从IOC、AOP两个核心概念切入，结合你在项目中的实际使用场景说明，比背定义更有说服力"
+            },
+            {
+                q: "MySQL索引的原理是什么？什么时候索引会失效？",
+                intent: "考察数据库基础知识和实际经验",
+                difficulty: "基础",
+                hint: "先讲B+树结构，再说最左前缀原则。用你简历里项目的数据量做例子，说明你确实用过"
+            },
+            {
+                q: "你为什么选择我们公司？",
+                intent: "考察求职动机、对公司的了解程度",
+                difficulty: "高频",
+                hint: "面试前一定要查公司的主营业务、行业地位、近期动态。结合自己的职业规划来回答"
+            },
+            {
+                q: "你未来的职业规划是什么？",
+                intent: "考察稳定性和成长潜力",
+                difficulty: "高频",
+                hint: "分短期（1年）和中期（3年）说，短期侧重技术沉淀，中期侧重业务贡献。不要太虚"
+            }
+        ],
+        templates: [
+            {
+                scenario: "自我介绍",
+                star: {
+                    situation: "应届毕业生，计算机专业，有2-3个实战项目经验",
+                    task: "在1-2分钟内展示你的技术能力和岗位匹配度",
+                    action: "开头用一句话概括背景 → 列举2-3个核心技术栈（对齐JD要求）→ 挑1个亮点项目简要说明成果 → 收尾表达对岗位的热情",
+                    result: "面试官快速了解你的核心优势，自然过渡到项目深挖环节"
+                },
+                sample: "面试官好，我是XX，XX大学计算机专业应届毕业生。在校期间主要使用Java技术栈，熟练掌握Spring Boot、MyBatis和MySQL。我独立完成过一个校园招聘平台的项目，从需求分析到部署上线，支撑了500+用户的并发访问。我对贵司的XX业务方向非常感兴趣，希望能在这个岗位上继续成长。"
+            },
+            {
+                scenario: "项目经验深挖",
+                star: {
+                    situation: "面试官针对你简历上的某个项目追问细节",
+                    task: "证明这个项目是你亲手做的，且你有深度思考",
+                    action: "先简述项目的业务背景和价值 → 说明你负责的具体模块 → 讲一个你解决的技术难点（有细节、有数据）→ 复盘：如果重做会怎么改进",
+                    result: "面试官相信你的项目经验是真实的，且你有复盘和成长意识"
+                },
+                sample: "这个项目的背景是我们学校就业指导中心需要一个线上招聘平台。我负责后端开发，核心难点是高峰期简历投递的并发处理。我用Redis做了请求队列，把投递接口的响应时间从2秒降到200毫秒。如果现在重做，我会把数据库的慢查询也做一次索引优化，当时这块经验不足做得不够好。"
+            },
+            {
+                scenario: "技术基础考察",
+                star: {
+                    situation: "面试官问一个基础知识点，比如HashMap原理或JVM内存模型",
+                    task: "展示扎实的理论基础 + 实践应用能力",
+                    action: "先用1-2句话讲核心概念 → 结合你的项目说明在什么场景下用到 → 如果有性能数据对比更好 → 如果不确定就说'我的理解是...'不要硬编",
+                    result: "面试官认为你基础扎实且能学以致用"
+                },
+                sample: "HashMap在JDK8之后用数组+链表+红黑树实现，当链表长度超过8时转红黑树。我在项目里用HashMap做缓存时，特别设置了合理的初始容量避免频繁扩容。如果数据量大且需要有序遍历，我会改用LinkedHashMap或者TreeMap。"
+            }
+        ],
+        tips: {
+            before: [
+                {
+                    title: "对心仪公司做足功课",
+                    content: "面试前务必调研：公司规模（员工人数、分支机构）、主营业务和产品线、行业地位和竞争对手、近期融资/上市/重大新闻。面试中自然地提到这些信息，会让面试官觉得你是有备而来，不是海投撞运气。应届生尤其加分。",
+                    icon: "fa-magnifying-glass-chart"
+                },
+                {
+                    title: "准备2-3个专业问题反问面试官",
+                    content: "面试快结束时面试官通常会问「你有什么想问的」。这是展示你专业深度的好机会。可以问：技术栈选型原因、团队规模和分工、新人培养机制、项目迭代流程等。切忌问「薪资多少」「加班多吗」「福利怎么样」，这些问题留给HR轮次。",
+                    icon: "fa-comments"
+                },
+                {
+                    title: "不要直接反驳面试官",
+                    content: "即使面试官说的技术观点你不认同，也不要说「你错了」「不是这样的」。可以这样表达：「您说的这个角度我没想到，我之前的理解是XXX，可能我看的资料不够全面，您能再展开讲讲吗？」既表达了不同意见，又保持了谦虚的态度。",
+                    icon: "fa-hand-peace"
+                }
+            ],
+            byType: [
+                {
+                    type: "技术面",
+                    tips: [
+                        "遇到不会的问题诚实说「不太了解」，但补充相关的知识点说明你愿意学",
+                        "写白板代码时先讲思路再动手，思路比语法重要",
+                        "展示你的学习能力：提一下你最近在学的新技术"
+                    ]
+                },
+                {
+                    type: "群面/无领导小组",
+                    tips: [
+                        "不要抢话，但也不要全程沉默。找到第2-3个发言的时机最好",
+                        "认可队友的观点再补充自己的看法，显得有协作精神",
+                        "关注时间管理，适时提醒团队进度，这会被注意到"
+                    ]
+                },
+                {
+                    type: "HR面",
+                    tips: [
+                        "职业规划问题要有明确方向，不要说「看公司安排」",
+                        "被问期望薪资时给出合理区间而非具体数字",
+                        "HR面重在考察稳定性、沟通能力和文化匹配度"
+                    ]
+                }
+            ]
+        },
+        probation: [
+            {
+                phase: "入职第1周",
+                goal: "熟悉环境，建立第一印象",
+                items: [
+                    "搞清楚公司组织架构，知道你的直属上级、虚线汇报关系",
+                    "拿到项目的代码仓库权限，在本地把项目跑起来",
+                    "读团队的技术文档和编码规范，了解代码风格和提交流程",
+                    "主动加团队成员微信/钉钉，记下每个人的职责范围",
+                    "第一天带笔记本记录所有账号、地址、流程，别问两遍同样的问题"
+                ]
+            },
+            {
+                phase: "入职第1个月",
+                goal: "上手工作，建立信任",
+                items: [
+                    "完成1-2个小需求或bug修复，保证代码质量一次过code review",
+                    "熟悉CI/CD流程、发布节奏、线上环境配置",
+                    "遇到问题先自己查文档和代码，15分钟解决不了的再问同事",
+                    "记录你遇到的所有坑，整理成文档，这会是团队的宝贵资产",
+                    "每天写工作日志：做了什么、遇到什么问题、明天计划"
+                ]
+            },
+            {
+                phase: "入职第3个月",
+                goal: "独当一面，规划发展",
+                items: [
+                    "能够独立负责一个模块的需求开发，从方案设计到上线",
+                    "参与一次技术评审或代码review，提出有价值的建议",
+                    "和直属上级做一次正式的1v1沟通，了解对你的期望和评价",
+                    "总结试用期的工作成果，用数据说话（写了多少代码、修了多少bug、参与了多少次发布）",
+                    "制定转正后的学习计划：需要补什么技术短板，往哪个方向深耕"
+                ]
+            }
+        ]
+    };
+
+    // ── Tab 切换 ──
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContent = document.getElementById('tabContent');
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            tabBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderTab(btn.dataset.tab);
+        });
+    });
+
+    // ── 渲染函数 ──
+    function renderTab(tab) {
+        switch (tab) {
+            case 'questions': renderQuestions(); break;
+            case 'templates': renderTemplates(); break;
+            case 'tips': renderTips(); break;
+            case 'probation': renderProbation(); break;
+        }
+    }
+
+    function renderQuestions() {
+        const data = mockData.questions;
+        let html = '<div class="questions-list">';
+        data.forEach((item, i) => {
+            html += `
+                <div class="question-card">
+                    <div class="question-header">
+                        <span class="question-num">${i + 1}</span>
+                        <span class="difficulty-badge ${item.difficulty === '必问' ? 'must' : item.difficulty === '高频' ? 'high' : 'base'}">${item.difficulty}</span>
+                    </div>
+                    <h3 class="question-title">${item.q}</h3>
+                    <div class="question-intent">
+                        <i class="fas fa-eye"></i>
+                        <span>面试官意图：${item.intent}</span>
+                    </div>
+                    <div class="question-hint">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>${item.hint}</span>
+                    </div>
+                </div>`;
+        });
+        html += '</div>';
+        tabContent.innerHTML = html;
+    }
+
+    function renderTemplates() {
+        const data = mockData.templates;
+        let html = '<div class="templates-list">';
+        data.forEach((item, i) => {
+            html += `
+                <div class="template-card">
+                    <div class="template-header">
+                        <span class="template-num">${i + 1}</span>
+                        <h3>${item.scenario}</h3>
+                    </div>
+                    <div class="star-grid">
+                        <div class="star-item"><strong>S</strong> 情境：${item.star.situation}</div>
+                        <div class="star-item"><strong>T</strong> 任务：${item.star.task}</div>
+                        <div class="star-item"><strong>A</strong> 行动：${item.star.action}</div>
+                        <div class="star-item"><strong>R</strong> 结果：${item.star.result}</div>
+                    </div>
+                    <div class="sample-box">
+                        <div class="sample-label">参考话术</div>
+                        <p>${item.sample}</p>
+                    </div>
+                </div>`;
+        });
+        html += '</div>';
+        tabContent.innerHTML = html;
+    }
+
+    function renderTips() {
+        const { before, byType } = mockData.tips;
+        let html = '';
+
+        // 面试前准备
+        html += '<h3 class="section-title"><i class="fas fa-clipboard-check"></i> 面试前须知</h3><div class="tips-grid">';
+        before.forEach(tip => {
+            html += `
+                <div class="tip-card">
+                    <div class="tip-icon"><i class="fas ${tip.icon}"></i></div>
+                    <h3>${tip.title}</h3>
+                    <p>${tip.content}</p>
+                </div>`;
+        });
+        html += '</div>';
+
+        // 分类面试技巧
+        html += '<h3 class="section-title"><i class="fas fa-layer-group"></i> 不同面试类型技巧</h3><div class="interview-types">';
+        byType.forEach(type => {
+            html += `
+                <div class="type-card">
+                    <h4>${type.type}</h4>
+                    <ul>
+                        ${type.tips.map(t => `<li>${t}</li>`).join('')}
+                    </ul>
+                </div>`;
+        });
+        html += '</div>';
+
+        tabContent.innerHTML = html;
+    }
+
+    function renderProbation() {
+        const data = mockData.probation;
+        let html = '<div class="probation-timeline">';
+        data.forEach((phase, i) => {
+            html += `
+                <div class="timeline-item">
+                    <div class="timeline-marker">
+                        <span class="timeline-dot"></span>
+                        ${i < data.length - 1 ? '<span class="timeline-line"></span>' : ''}
+                    </div>
+                    <div class="timeline-card">
+                        <div class="timeline-header">
+                            <h3>${phase.phase}</h3>
+                            <span class="phase-goal">目标：${phase.goal}</span>
+                        </div>
+                        <ul class="phase-items">
+                            ${phase.items.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>`;
+        });
+        html += '</div>';
+        tabContent.innerHTML = html;
+    }
+
+    // ── 初始渲染 ──
+    renderTab('questions');
+
+    // ── 操作按钮 ──
+    document.getElementById('copyGuideBtn').addEventListener('click', () => {
+        alert('Demo 模式：实际将复制全部面试指南内容');
+    });
+    document.getElementById('downloadGuideBtn').addEventListener('click', () => {
+        alert('Demo 模式：实际将下载面试指南为PDF');
+    });
+    </script>
+</body>
+</html>

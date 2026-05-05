@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>求职护航 | AI面试辅导</title>
+<style>
+/* ══════════════════════════════════════════
+   CSS Variables & Reset
+   ══════════════════════════════════════════ */
+:root {
+  --bg: #FEFAF3;
+  --surface: #FFFFFF;
+  --surface-hover: #FFFAF7;
+  --text: #1E1E24;
+  --text-secondary: #6B6570;
+  --text-muted: #9B959F;
+  --accent: #E8453C;
+  --accent-soft: #FFF0EE;
+  --secondary: #1A7A6B;
+  --secondary-soft: #EDF7F4;
+  --tertiary: #E8A020;
+  --tertiary-soft: #FFF8E7;
+  --border: #E8E3DC;
+  --border-light: #F2EFEA;
+  --shadow-sm: 0 1px 3px rgba(30,30,36,0.04), 0 1px 2px rgba(30,30,36,0.06);
+  --shadow-md: 0 4px 16px rgba(30,30,36,0.06), 0 2px 4px rgba(30,30,36,0.04);
+  --shadow-lg: 0 12px 40px rgba(30,30,36,0.08), 0 4px 8px rgba(30,30,36,0.04);
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --font-display: "Noto Serif SC", "Songti SC", "SimSun", "STSong", serif;
+  --font-body: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "WenQuanYi Micro Hei", sans-serif;
+  --transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 1080px; margin: 0 auto; padding: 48px 24px 80px; position: relative; z-index: 1; }
+
+/* ══════════════════════════════════════════
+   Header
+   ══════════════════════════════════════════ */
+.header { text-align: center; margin-bottom: 56px; animation: fadeUp 0.7s ease both; }
+
+.header-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 13px; font-weight: 600; padding: 6px 16px;
+  border-radius: 100px; margin-bottom: 20px; letter-spacing: 0.02em;
+}
+
+.header-badge::before {
+  content: ''; width: 7px; height: 7px;
+  background: var(--accent); border-radius: 50%;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.6); }
+}
+
+.header h1 {
+  font-family: var(--font-display); font-size: 42px; font-weight: 700;
+  color: var(--text); letter-spacing: 0.03em; margin-bottom: 12px;
+}
+
+.header .subtitle { font-size: 17px; color: var(--text-secondary); max-width: 480px; margin: 0 auto 20px; line-height: 1.7; }
+
+.resume-context {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 20px;
+  font-size: 14px; color: var(--text-secondary); box-shadow: var(--shadow-sm);
+}
+
+.resume-context .dot { width: 8px; height: 8px; background: var(--secondary); border-radius: 50%; }
+.resume-context strong { color: var(--text); font-weight: 600; }
+
+/* ══════════════════════════════════════════
+   Hub Grid — 3 columns
+   ══════════════════════════════════════════ */
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 48px;
+}
+
+@media (max-width: 900px) { .hub-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .hub-grid { grid-template-columns: 1fr; } }
+
+/* ══════════════════════════════════════════
+   Module Cards
+   ══════════════════════════════════════════ */
+.module-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 24px 24px;
+  cursor: pointer;
+  transition: all var(--transition);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  animation: fadeUp 0.6s ease both;
+}
+
+.module-card:nth-child(1) { animation-delay: 0.03s; }
+.module-card:nth-child(2) { animation-delay: 0.08s; }
+.module-card:nth-child(3) { animation-delay: 0.13s; }
+.module-card:nth-child(4) { animation-delay: 0.18s; }
+.module-card:nth-child(5) { animation-delay: 0.23s; }
+.module-card:nth-child(6) { animation-delay: 0.28s; }
+.module-card:nth-child(7) { animation-delay: 0.33s; }
+
+.module-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: transparent;
+}
+
+.module-card.featured {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 32px 36px;
+  border-left: 4px solid var(--accent);
+}
+
+.module-card.featured:hover { border-left-color: var(--accent); }
+
+@media (max-width: 700px) {
+  .module-card.featured { flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px; }
+}
+
+.card-accent-line {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 3px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform var(--transition);
+}
+
+.module-card:hover .card-accent-line { transform: scaleX(1); }
+
+.card-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+
+.card-icon.coral { background: var(--accent-soft); color: var(--accent); }
+.card-icon.teal  { background: var(--secondary-soft); color: var(--secondary); }
+.card-icon.amber { background: var(--tertiary-soft); color: var(--tertiary); }
+.card-icon.muted { background: #F5F3F0; color: #8B8580; }
+
+.card-body { flex: 1; min-width: 0; }
+
+.card-body h3 {
+  font-family: var(--font-display); font-size: 17px;
+  font-weight: 600; margin-bottom: 6px; color: var(--text);
+}
+
+.card-body p { font-size: 13px; color: var(--text-secondary); line-height: 1.55; }
+
+.card-meta {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 10px; font-size: 12px; font-weight: 600;
+}
+
+.card-meta .tag {
+  padding: 3px 10px; border-radius: 100px; font-size: 11px;
+}
+
+.tag.ready   { background: var(--secondary-soft); color: var(--secondary); }
+.tag.premium { background: var(--accent-soft); color: var(--accent); }
+.tag.preview { background: #F5F3F0; color: #8B8580; }
+
+.card-arrow {
+  flex-shrink: 0;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--border-light);
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition); color: var(--text-muted); font-size: 14px;
+}
+
+.module-card:hover .card-arrow { background: var(--accent); color: #fff; }
+
+/* Preview card */
+.module-card.preview {
+  opacity: 0.75; cursor: default;
+  background: linear-gradient(135deg, var(--surface) 0%, #FAFAF8 100%);
+}
+
+.module-card.preview:hover { transform: translateY(-2px); opacity: 0.85; }
+.module-card.preview .card-body h3 { color: var(--text-muted); }
+
+.preview-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #F0EDE8, #E8E3DC);
+  color: #8B8580;
+  font-size: 11px; font-weight: 700; padding: 4px 12px;
+  border-radius: 100px; letter-spacing: 0.04em; text-transform: uppercase;
+}
+
+/* ══════════════════════════════════════════
+   Expanded Sections
+   ══════════════════════════════════════════ */
+.expanded-section {
+  display: none;
+  grid-column: 1 / -1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px;
+  margin-top: -4px;
+  box-shadow: var(--shadow-md);
+  animation: expandIn 0.35s ease both;
+}
+
+.expanded-section.active { display: block; }
+
+@keyframes expandIn {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.expanded-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.expanded-header h2 {
+  font-family: var(--font-display); font-size: 24px; font-weight: 700;
+}
+
+.close-btn {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--surface);
+  cursor: pointer; font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition); color: var(--text-muted);
+}
+
+.close-btn:hover { background: var(--text); color: #fff; border-color: var(--text); }
+
+/* ══════════════════════════════════════════
+   Purpose Intro
+   ══════════════════════════════════════════ */
+.purpose-intro {
+  padding: 16px 20px;
+  background: var(--tertiary-soft);
+  border-radius: var(--radius-sm);
+  margin-bottom: 24px;
+  font-size: 14px; color: #8B6914; line-height: 1.6;
+  border-left: 3px solid var(--tertiary);
+}
+
+.purpose-intro .pi-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--tertiary); margin-bottom: 4px;
+}
+
+/* ══════════════════════════════════════════
+   Prep Cards (面试前)
+   ══════════════════════════════════════════ */
+.prep-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px;
+}
+
+@media (max-width: 700px) { .prep-grid { grid-template-columns: 1fr; } }
+
+.prep-card {
+  background: var(--bg); border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm); padding: 20px 22px;
+}
+
+.prep-card .prep-num {
+  font-family: var(--font-display); font-size: 28px; font-weight: 700;
+  color: var(--border); line-height: 1; margin-bottom: 8px;
+}
+
+.prep-card h4 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+
+.prep-card .why {
+  font-size: 12px; color: var(--secondary); margin-bottom: 8px;
+  padding: 6px 10px; background: var(--secondary-soft);
+  border-radius: 6px; line-height: 1.5;
+}
+
+.prep-card .why::before { content: '💡 为什么要：'; font-weight: 700; }
+
+.prep-card .how {
+  font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+}
+
+/* Checklist */
+.checklist {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 18px 22px;
+}
+
+.checklist h4 { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+
+.checklist-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13px; color: var(--text-secondary); padding: 6px 0;
+  border-bottom: 1px solid var(--border-light); cursor: pointer;
+  transition: color var(--transition);
+}
+
+.checklist-item:last-child { border-bottom: none; }
+
+.checklist-item .cb {
+  width: 18px; height: 18px; border-radius: 5px;
+  border: 2px solid var(--border); flex-shrink: 0; margin-top: 1px;
+  transition: all var(--transition);
+}
+
+.checklist-item.checked { color: var(--text-muted); text-decoration: line-through; }
+.checklist-item.checked .cb { background: var(--secondary); border-color: var(--secondary); }
+.checklist-item.checked .cb::after { content: '✓'; color: #fff; font-size: 12px; display: flex; justify-content: center; line-height: 1.1; }
+
+/* ══════════════════════════════════════════
+   Accordion (面试中)
+   ══════════════════════════════════════════ */
+.accordion { margin-bottom: 24px; }
+
+.accordion-item {
+  background: var(--bg); border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm); margin-bottom: 10px; overflow: hidden;
+}
+
+.accordion-trigger {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 18px 22px; border: none; background: none;
+  cursor: pointer; font-family: var(--font-body); font-size: 15px;
+  font-weight: 600; color: var(--text); text-align: left;
+  transition: all var(--transition);
+}
+
+.accordion-trigger:hover { background: rgba(0,0,0,0.02); }
+
+.accordion-trigger .ai-label {
+  font-size: 11px; font-weight: 700; padding: 3px 8px;
+  border-radius: 100px; margin-left: 10px; flex-shrink: 0;
+}
+
+.ai-label.must   { background: var(--accent-soft); color: var(--accent); }
+.ai-label.high   { background: var(--tertiary-soft); color: #C47F10; }
+.ai-label.base   { background: var(--secondary-soft); color: var(--secondary); }
+.ai-label.closing { background: #F0EBFF; color: #6B4ED4; }
+
+.accordion-trigger .a-arrow {
+  transition: transform var(--transition); color: var(--text-muted);
+  font-size: 14px; flex-shrink: 0;
+}
+
+.accordion-item.open .accordion-trigger .a-arrow { transform: rotate(180deg); }
+
+.accordion-body {
+  display: none; padding: 0 22px 20px; animation: expandIn 0.3s ease both;
+}
+
+.accordion-item.open .accordion-body { display: block; }
+
+.accordion-body .intent-line {
+  font-size: 12px; color: var(--secondary); font-weight: 600;
+  margin-bottom: 12px; padding: 6px 10px;
+  background: var(--secondary-soft); border-radius: 6px; display: inline-block;
+}
+
+.accordion-body .tip-list { padding-left: 18px; }
+.accordion-body .tip-list li {
+  font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.55;
+}
+
+.accordion-body .anti-example {
+  margin-top: 12px; padding: 12px 14px;
+  background: var(--accent-soft); border-radius: 8px;
+  font-size: 12px; color: #B33A30; line-height: 1.5;
+}
+
+.accordion-body .anti-example strong { display: block; margin-bottom: 4px; font-size: 11px; }
+
+/* ══════════════════════════════════════════
+   Timeline (试用期 & 面试后)
+   ══════════════════════════════════════════ */
+.timeline { position: relative; padding-left: 32px; }
+
+.timeline::before {
+  content: ''; position: absolute;
+  top: 8px; left: 11px; bottom: 8px;
+  width: 2px; background: var(--border);
+}
+
+.timeline-item { position: relative; margin-bottom: 36px; }
+.timeline-item:last-child { margin-bottom: 0; }
+
+.timeline-dot {
+  position: absolute; left: -25px; top: 6px;
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 3px solid var(--accent); background: var(--surface); z-index: 1;
+}
+
+.timeline-card {
+  background: var(--bg); border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm); padding: 20px 24px;
+}
+
+.timeline-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.timeline-card .phase-goal { font-size: 13px; color: var(--accent); font-weight: 600; display: block; margin-bottom: 4px; }
+
+.timeline-card .why-line {
+  font-size: 12px; color: var(--secondary); margin-bottom: 12px;
+  padding: 6px 10px; background: var(--secondary-soft);
+  border-radius: 6px; line-height: 1.5;
+}
+
+.timeline-card .why-line::before { content: '🎯 目的：'; font-weight: 700; }
+
+.timeline-card .script-box {
+  margin-top: 10px; padding: 14px 16px;
+  background: var(--surface); border: 1px dashed var(--border);
+  border-radius: 8px; font-size: 13px; color: var(--text); line-height: 1.6;
+}
+
+.timeline-card .script-box .script-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 6px;
+}
+
+/* ══════════════════════════════════════════
+   Detail Panel (常见问题+策略)
+   ══════════════════════════════════════════ */
+.detail-panel { display: none; animation: fadeUp 0.4s ease both; }
+.detail-panel.active { display: block; }
+
+.detail-back {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 600; color: var(--text-secondary);
+  cursor: pointer; padding: 8px 16px; border-radius: 100px;
+  border: 1px solid var(--border); background: var(--surface);
+  transition: all var(--transition); margin-bottom: 32px;
+}
+
+.detail-back:hover { background: var(--text); color: #fff; border-color: var(--text); }
+
+.detail-header { margin-bottom: 36px; }
+.detail-header h2 { font-family: var(--font-display); font-size: 30px; font-weight: 700; margin-bottom: 8px; }
+.detail-header p { color: var(--text-secondary); font-size: 15px; }
+
+/* Question card */
+.question-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px 32px; margin-bottom: 20px;
+  box-shadow: var(--shadow-sm); transition: all var(--transition);
+}
+
+.question-card:hover { box-shadow: var(--shadow-md); }
+
+.question-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 14px;
+}
+
+.question-num {
+  font-family: var(--font-display); font-size: 36px; font-weight: 700;
+  color: var(--border); line-height: 1; flex-shrink: 0;
+}
+
+.question-text { flex: 1; font-size: 18px; font-weight: 600; color: var(--text); line-height: 1.4; }
+
+.difficulty-tag {
+  font-size: 11px; font-weight: 700; padding: 4px 10px;
+  border-radius: 100px; letter-spacing: 0.03em; flex-shrink: 0;
+}
+
+.difficulty-tag.must { background: var(--accent-soft); color: var(--accent); }
+.difficulty-tag.high { background: var(--tertiary-soft); color: #C47F10; }
+.difficulty-tag.base { background: var(--secondary-soft); color: var(--secondary); }
+
+.question-meta { display: flex; gap: 24px; margin-bottom: 18px; }
+
+.meta-item {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 13px; color: var(--text-secondary); line-height: 1.5;
+}
+
+.meta-item .mi-icon { color: var(--accent); flex-shrink: 0; font-size: 14px; }
+
+/* Mock answer */
+.mock-section { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border-light); }
+
+.mock-trigger {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: var(--secondary);
+  cursor: pointer; padding: 8px 16px; border-radius: 100px;
+  border: 1px solid var(--secondary-soft); background: var(--secondary-soft);
+  transition: all var(--transition);
+}
+
+.mock-trigger:hover { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+
+.mock-area { display: none; margin-top: 16px; }
+.mock-area.active { display: block; animation: expandIn 0.3s ease both; }
+
+.mock-area textarea {
+  width: 100%; min-height: 100px; padding: 16px;
+  border: 2px solid var(--border); border-radius: var(--radius-sm);
+  font-family: var(--font-body); font-size: 14px; line-height: 1.7;
+  resize: vertical; transition: all var(--transition); background: var(--bg); color: var(--text);
+}
+
+.mock-area textarea:focus { outline: none; border-color: var(--accent); background: #fff; }
+
+.mock-submit {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 12px; padding: 10px 24px;
+  background: var(--accent); color: #fff; border: none;
+  border-radius: 100px; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all var(--transition);
+}
+
+.mock-submit:hover { background: #D03A32; transform: translateY(-1px); }
+
+.mock-result { display: none; margin-top: 20px; animation: expandIn 0.35s ease both; }
+.mock-result.active { display: block; }
+
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+@media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+
+.compare-col { background: var(--bg); border-radius: var(--radius-sm); padding: 20px; }
+
+.compare-col h4 {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; margin-bottom: 10px;
+}
+
+.compare-col.user h4 { color: var(--accent); }
+.compare-col.ref h4 { color: var(--secondary); }
+
+.compare-col p { font-size: 14px; line-height: 1.7; color: var(--text); white-space: pre-wrap; }
+
+.self-check {
+  margin-top: 16px; padding: 16px 20px;
+  background: var(--tertiary-soft); border-radius: var(--radius-sm);
+  font-size: 13px; color: #8B6914; line-height: 1.6;
+}
+
+.self-check strong { display: block; margin-bottom: 6px; }
+.self-check li { margin-bottom: 4px; list-style: disc inside; }
+
+/* ══════════════════════════════════════════
+   Footer
+   ══════════════════════════════════════════ */
+.footer-note {
+  text-align: center; margin-top: 48px; padding: 32px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); font-size: 14px;
+  color: var(--text-muted); animation: fadeUp 0.6s 0.38s ease both;
+}
+
+.footer-note strong { color: var(--text); }
+
+/* ══════════════════════════════════════════
+   Utility
+   ══════════════════════════════════════════ */
+.hub-hidden { display: none; }
+
+.section-title {
+  font-family: var(--font-display); font-size: 18px; font-weight: 600;
+  margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+}
+
+/* ══════════════════════════════════════════
+   After-interview timeline specific
+   ══════════════════════════════════════════ */
+.timeline-card ul { padding-left: 18px; }
+.timeline-card li { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.55; }
+
+/* Accordion rq list */
+.rq-compact { padding-left: 18px; }
+.rq-compact li { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.55; }
+.rq-warning { font-size: 11px; color: var(--accent); margin-top: 14px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ═══════════════ HEADER ═══════════════ -->
+  <header class="header" id="mainHeader">
+    <div class="header-badge">AI 个性化定制</div>
+    <h1>求职护航</h1>
+    <p class="subtitle">基于你的简历内容和目标岗位，AI 为你量身定制面试策略，助你拿下心仪 Offer</p>
+    <div class="resume-context">
+      <span class="dot"></span>
+      简历已优化：<strong>张三</strong> · 目标岗位：<strong>Java开发工程师</strong> · 应届生
+    </div>
+  </header>
+
+  <!-- ═══════════════ HUB GRID (3×2 + 1 featured) ═══════════════ -->
+  <div class="hub-grid" id="hubGrid">
+
+    <!-- Card 1: 常见问题+策略 (featured, full-width) -->
+    <div class="module-card featured" onclick="openDetail()">
+      <div class="card-accent-line"></div>
+      <div class="card-icon coral">&#x1F4CB;</div>
+      <div class="card-body">
+        <h3>常见问题与回答策略</h3>
+        <p>AI 根据你的简历和岗位要求，个性化生成 6 个高频面试问题。每个问题配有面试官意图分析、回答提示和参考话术，支持模拟作答对比练习。</p>
+        <div class="card-meta"><span class="tag premium">核心功能</span><span>6 个个性化问题</span></div>
+      </div>
+      <div class="card-arrow">&#x2192;</div>
+    </div>
+
+    <!-- Card 2: 面试前·准备 -->
+    <div class="module-card" onclick="toggleExpand('before-section', this)">
+      <div class="card-accent-line"></div>
+      <div class="card-icon teal">&#x1F4CB;</div>
+      <div class="card-body">
+        <h3>面试前 · 准备</h3>
+        <p>公司调研、自我介绍打磨、材料准备。面试官 5 分钟内就能判断你是否认真准备过。</p>
+        <div class="card-meta"><span class="tag ready">已上线</span><span>3 个准备要点</span></div>
+      </div>
+      <div class="card-arrow">&#x2193;</div>
+    </div>
+
+    <!-- Card 3: 面试中·应对 -->
+    <div class="module-card" onclick="toggleExpand('during-section', this)">
+      <div class="card-accent-line"></div>
+      <div class="card-icon coral">&#x1F3AF;</div>
+      <div class="card-body">
+        <h3>面试中 · 应对</h3>
+        <p>技术面 / 群面 / HR面分类策略 + 反问话术。知道面试官想考察什么，才能给出他要的答案。</p>
+        <div class="card-meta"><span class="tag ready">已上线</span><span>3 种面试类型</span></div>
+      </div>
+      <div class="card-arrow">&#x2193;</div>
+    </div>
+
+    <!-- Card 4: 面试后·跟进 -->
+    <div class="module-card" onclick="toggleExpand('after-section', this)">
+      <div class="card-accent-line"></div>
+      <div class="card-icon amber">&#x1F4E8;</div>
+      <div class="card-body">
+        <h3>面试后 · 跟进</h3>
+        <p>感谢邮件 → 主动联系 HR → 复盘总结。大部分应届生面试完就干等，跟进的反而被记住。</p>
+        <div class="card-meta"><span class="tag ready">已上线</span><span>3 步跟进策略</span></div>
+      </div>
+      <div class="card-arrow">&#x2193;</div>
+    </div>
+
+    <!-- Card 5: 试用期指南 -->
+    <div class="module-card" onclick="toggleExpand('probation-section', this)">
+      <div class="card-accent-line"></div>
+      <div class="card-icon amber">&#x1F680;</div>
+      <div class="card-body">
+        <h3>试用期生存指南</h3>
+        <p>入职第 1 周 / 第 1 个月 / 第 3 个月的行动清单。从建立第一印象到独当一面。</p>
+        <div class="card-meta"><span class="tag ready">已上线</span><span>3 个关键阶段</span></div>
+      </div>
+      <div class="card-arrow">&#x2193;</div>
+    </div>
+
+    <!-- Card 6: AI模拟面试 (preview) -->
+    <div class="module-card preview">
+      <div class="card-icon muted">&#x1F3A4;</div>
+      <div class="card-body">
+        <h3>AI 模拟面试</h3>
+        <p>沉浸式模拟真实面试场景，AI 面试官根据你的简历动态提问，支持语音或文字作答。</p>
+        <div class="card-meta"><span class="preview-badge">即将上线</span></div>
+      </div>
+      <div class="card-arrow" style="background:#F5F3F0;color:#B8B2AB;">&#x2197;</div>
+    </div>
+
+    <!-- Card 7: AI反馈点评 (preview) -->
+    <div class="module-card preview">
+      <div class="card-icon muted">&#x1F9E0;</div>
+      <div class="card-body">
+        <h3>AI 回答点评</h3>
+        <p>提交你的面试回答，AI 从结构完整性、关键词覆盖、数据支撑等维度给出改进建议。</p>
+        <div class="card-meta"><span class="preview-badge">即将上线</span></div>
+      </div>
+      <div class="card-arrow" style="background:#F5F3F0;color:#B8B2AB;">&#x2197;</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ EXPANDED: 面试前·准备 ═══════════════ -->
+  <div class="expanded-section" id="before-section">
+    <div class="expanded-header">
+      <h2>&#x1F4CB; 面试前 · 准备</h2>
+      <button class="close-btn" onclick="closeExpand('before-section')">&#x2715;</button>
+    </div>
+
+    <div class="purpose-intro">
+      <div class="pi-label">为什么面试前准备决定成败</div>
+      面试官在和你见面的 5 分钟内，就能判断你是否认真准备过。准备不是为了背答案，而是为了<strong>不紧张</strong>——当你对公司和岗位足够了解，回答会有底气，气场完全不同。
+    </div>
+
+    <div class="prep-grid">
+      <div class="prep-card">
+        <div class="prep-num">01</div>
+        <h4>对公司做足功课</h4>
+        <div class="why">面试中自然提到对方公司的业务数据，比说「我学习能力强」有力 10 倍，这说明你不是海投撞运气。</div>
+        <div class="how">面试前务必调研：公司规模与分支机构、主营业务和产品线、行业地位与竞争对手、近期融资/上市/重大动态。面试中择机自然带入。</div>
+      </div>
+      <div class="prep-card">
+        <div class="prep-num">02</div>
+        <h4>打磨两版自我介绍</h4>
+        <div class="why">自我介绍是面试的「开场定调」，你说的每句话都在引导面试官后续追问的方向。好的自我介绍等于你在控制面试节奏。</div>
+        <div class="how">准备 1 分钟版（简单概括背景+技术栈+1 个亮点）和 2 分钟版（完整 STAR 展开）。按「教育背景→技术栈→项目经历→求职动机」结构组织。</div>
+      </div>
+      <div class="prep-card">
+        <div class="prep-num">03</div>
+        <h4>准备好所有材料</h4>
+        <div class="why">面试现场翻找简历或作品链接，会让面试官觉得你缺乏条理。材料齐全的人自带「靠谱」标签。</div>
+        <div class="how">打印 3 份纸质简历（面试官可能不止一人）、整理好作品链接/GitHub 地址、准备好笔和本子做记录。提前规划路线确保提前 15 分钟到达。</div>
+      </div>
+    </div>
+
+    <div class="checklist">
+      <h4>&#x2705; 面试前自检清单（点击打勾）</h4>
+      <div class="checklist-item" onclick="this.classList.toggle('checked')"><span class="cb"></span>已查过公司官网，记住了主营业务和至少 1 条近期动态</div>
+      <div class="checklist-item" onclick="this.classList.toggle('checked')"><span class="cb"></span>已准备好自我介绍 1 分钟版和 2 分钟版，脱稿练过 3 遍以上</div>
+      <div class="checklist-item" onclick="this.classList.toggle('checked')"><span class="cb"></span>已打印 3 份纸质简历，整理好作品链接和 GitHub</div>
+      <div class="checklist-item" onclick="this.classList.toggle('checked')"><span class="cb"></span>已规划好路线，确保提前 15 分钟到达</div>
+      <div class="checklist-item" onclick="this.classList.toggle('checked')"><span class="cb"></span>已准备好 2-3 个反问面试官的问题</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ EXPANDED: 面试中·应对 ═══════════════ -->
+  <div class="expanded-section" id="during-section">
+    <div class="expanded-header">
+      <h2>&#x1F3AF; 面试中 · 应对</h2>
+      <button class="close-btn" onclick="closeExpand('during-section')">&#x2715;</button>
+    </div>
+
+    <div class="purpose-intro">
+      <div class="pi-label">面试中的核心思路</div>
+      每种面试类型考察的重点不同——技术面看<strong>专业能力和学习潜力</strong>，群面看<strong>协作和沟通</strong>，HR面看<strong>稳定性和文化匹配</strong>。不要用同一套策略应付所有场景。下面按面试中最常见的 4 个环节展开，<strong>反问环节是面试收尾时你主动掌控节奏的最后机会</strong>。
+    </div>
+
+    <div class="accordion">
+      <!-- 技术面 -->
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          &#x1F4BB; 技术面 <span class="ai-label must">核心考察</span>
+          <span class="a-arrow">&#x25BC;</span>
+        </button>
+        <div class="accordion-body">
+          <span class="intent-line">🎯 面试官想考察：专业基础是否扎实 + 能否学以致用 + 学习潜力</span>
+          <ul class="tip-list">
+            <li><strong>遇到不会的问题诚实说「不太了解」</strong>，但补充相关知识点说明你愿意学。强行编造会被一眼看穿。</li>
+            <li><strong>写白板代码先讲思路再动手</strong>，思路比语法重要。面试官要的是你的推演过程，不是编译器级别的语法。</li>
+            <li><strong>提一下你最近在学的新技术</strong>，展示自驱力。对应届生来说，成长性比当前水平更被看重。</li>
+          </ul>
+          <div class="anti-example">
+            <strong>&#x26A0; 反面案例 — 不要这样说：</strong>
+            「HashMap 是哈希表，就存键值对的...」（太浅，面试官已经在心里打了个叉）<br>
+            应该：「HashMap 在 JDK8 用数组+链表+红黑树实现，链表超 8 转红黑树。我在项目里用 HashMap 做缓存时特别注意了初始容量避免频繁扩容。」
+          </div>
+        </div>
+      </div>
+
+      <!-- 群面 -->
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          &#x1F91D; 群 面 <span class="ai-label high">高频出现</span>
+          <span class="a-arrow">&#x25BC;</span>
+        </button>
+        <div class="accordion-body">
+          <span class="intent-line">🎯 面试官想考察：团队协作意识 + 沟通表达 + 在压力下的行为模式</span>
+          <ul class="tip-list">
+            <li><strong>不要抢话，但也不要全程沉默。</strong>找到第 2-3 个发言的时机最好——太早显得急躁，太晚别人已经把观点说完了。</li>
+            <li><strong>先认可队友观点再补充自己的看法。</strong>「XX 的角度很好，我从另一个维度补充一下...」——这句话同时展示了倾听和贡献能力。</li>
+            <li><strong>关注时间管理，适时提醒团队进度。</strong>没人注意时间时，你站出来说「我们还有 5 分钟，要不要先收拢一下结论？」——这个动作加分很大。</li>
+          </ul>
+          <div class="anti-example">
+            <strong>&#x26A0; 反面案例 — 不要这样说：</strong>
+            「我觉得你那个方案不行，应该按我的来...」（直接否定队友 = 协作能力差）<br>
+            应该：「你的方案在 A 方面考虑很全面，我在想 B 方面是不是可以综合考虑进去，这样更平衡一些。」
+          </div>
+        </div>
+      </div>
+
+      <!-- HR面 -->
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          &#x1F454; HR 面 <span class="ai-label base">稳定考察</span>
+          <span class="a-arrow">&#x25BC;</span>
+        </button>
+        <div class="accordion-body">
+          <span class="intent-line">🎯 面试官想考察：稳定性（你能待多久）、沟通能力（好不好合作）、文化匹配（价值观是否一致）</span>
+          <ul class="tip-list">
+            <li><strong>职业规划要有明确方向</strong>，不要说「看公司安排」——HR 要的是一个对自己有清晰认知的人，不是一个随波逐流的人。</li>
+            <li><strong>被问期望薪资时给出合理区间而非具体数字</strong>。提前查好行业应届生薪资范围，给出一个合理区间说明你做过调研。</li>
+            <li><strong>HR 面问「加班」「福利」「年终奖」要谨慎。</strong>这些问题可以问，但放在第二轮或拿到 offer 后。第一轮 HR 面问太多容易被贴上「计较」的标签。</li>
+          </ul>
+          <div class="anti-example">
+            <strong>&#x26A0; 反面案例 — 不要这样说：</strong>
+            「加班多吗？有加班费吗？年终奖一般几个月？」（一连串利益问题 = 你对工作本身不感兴趣）<br>
+            应该把这些问题留给 HR 主动介绍或拿到 offer 后沟通，第一轮 HR 面优先展示你的专业度和职业规划。
+          </div>
+        </div>
+      </div>
+
+      <!-- 反问环节 -->
+      <div class="accordion-item">
+        <button class="accordion-trigger" onclick="toggleAccordion(this)">
+          &#x1F4AC; 反问面试官 <span class="ai-label closing">收尾环节 · 你有主动权</span>
+          <span class="a-arrow">&#x25BC;</span>
+        </button>
+        <div class="accordion-body">
+          <span class="intent-line">🎯 反问有两个目的：消耗面试时间降低风险（你问得多对方就问得少）+ 展示你做了功课（表达尊重）</span>
+          <ul class="tip-list">
+            <li><strong>技术栈与团队：</strong>团队目前主要用哪些技术栈？有没有计划引入新技术？团队规模和分工是怎样的？</li>
+            <li><strong>成长与培养：</strong>公司对新人的培养机制是什么？有没有导师制度？试用期考核标准是什么？</li>
+            <li><strong>业务与方向：</strong>团队下半年的重点项目是什么？目前业务面临的最大技术挑战是什么？</li>
+          </ul>
+          <p class="rq-warning">&#x26A0; 切忌在第一轮技术面问薪资、加班、福利——这些问题留给 HR 轮次</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ EXPANDED: 面试后·跟进 ═══════════════ -->
+  <div class="expanded-section" id="after-section">
+    <div class="expanded-header">
+      <h2>&#x1F4E8; 面试后 · 跟进</h2>
+      <button class="close-btn" onclick="closeExpand('after-section')">&#x2715;</button>
+    </div>
+
+    <div class="purpose-intro">
+      <div class="pi-label">大部分应届生面试完就干等，跟进的反而被记住</div>
+      面试结束后，HR 或面试官每天面对几十份候选人，<strong>2 天后你的印象已经在模糊了</strong>。主动跟进不是为了催结果，而是<strong>给自己增加一次曝光</strong>——让 HR 再次注意到你，同时传递出「我真的很重视这个机会」的信号。
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <h4>面试当天</h4>
+          <span class="phase-goal">时机：面试结束后 2-4 小时内</span>
+          <div class="why-line">第一时间表达感谢和诚意，在面试官对你印象最鲜活的时候巩固好感。注意：不要马上发，等回家的路上或到家后发，显得从容。</div>
+          <div class="script-box">
+            <div class="script-label">&#x1F4AC; 话术参考（微信/邮件）</div>
+            「X 老师/HR 您好，我是今天下午 X 点面试的张三，感谢您今天的时间。通过今天的交流，我对贵司的 XX 业务方向更加感兴趣了，也对自己匹配这个岗位更有信心。期待后续的沟通。」
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="border-color:var(--tertiary);"></div>
+        <div class="timeline-card">
+          <h4>面试后 2-3 天</h4>
+          <span class="phase-goal">时机：如果还没收到回复，主动联系 HR</span>
+          <div class="why-line">目的不是催结果，是让 HR 再次注意到你。这也是展示你对这个机会重视程度的方式。注意语气——是提醒而不是施压。</div>
+          <div class="script-box">
+            <div class="script-label">&#x1F4AC; 话术参考（电话/微信）</div>
+            「X 老师您好，我是上周 X 面试 Java 开发岗的张三。想了解一下目前的进展，我对贵司这个机会非常期待，如果需要补充任何材料或信息，随时联系我。」
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="border-color:var(--secondary);"></div>
+        <div class="timeline-card">
+          <h4>一周以上无回复</h4>
+          <span class="phase-goal">目标：体面收尾，保留印象，不关死门</span>
+          <div class="why-line">超过一周大概率已有结果。再跟一次，但语气要放松——不是为了翻盘，而是让对方记住你是一个有始有终的人。以后你投其它岗位时 HR 可能还记得你。</div>
+          <div class="script-box">
+            <div class="script-label">&#x1F4AC; 话术参考</div>
+            「X 老师您好，这段时间我一直在关注贵司。虽然这次可能没有缘分，但如果有机会还是希望能加入贵司。祝您工作顺利，以后有合适的机会也希望能再联系。」
+          </div>
+          <div class="anti-example" style="margin-top:10px;padding:10px 14px;">
+            <strong>&#x26A0; 反面教材：</strong>「为什么还没回复？我是不是被刷了？」——质问式跟进只会让 HR 加速把你拉黑。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ EXPANDED: 试用期指南 ═══════════════ -->
+  <div class="expanded-section" id="probation-section">
+    <div class="expanded-header">
+      <h2>&#x1F680; 试用期生存指南</h2>
+      <button class="close-btn" onclick="closeExpand('probation-section')">&#x2715;</button>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <h4>入职第 1 周</h4>
+          <span class="phase-goal">目标：熟悉环境，建立第一印象</span>
+          <ul>
+            <li>搞清楚公司组织架构，知道你的直属上级、虚线汇报关系</li>
+            <li>拿到代码仓库权限，在本地把项目跑起来</li>
+            <li>读团队技术文档和编码规范，了解代码风格和提交流程</li>
+            <li>主动加团队成员微信/钉钉，记下每个人的职责范围</li>
+            <li>第一天带笔记本记录所有账号、地址、流程，别问两遍同样的问题</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="border-color:var(--tertiary);"></div>
+        <div class="timeline-card">
+          <h4>入职第 1 个月</h4>
+          <span class="phase-goal">目标：上手工作，建立信任</span>
+          <ul>
+            <li>完成 1-2 个小需求或 bug 修复，保证代码质量一次过 code review</li>
+            <li>熟悉 CI/CD 流程、发布节奏、线上环境配置</li>
+            <li>遇到问题先自己查文档和代码，15 分钟解决不了再问同事</li>
+            <li>记录你遇到的所有坑，整理成文档，会是团队的宝贵资产</li>
+            <li>每天写工作日志：做了什么、遇到什么问题、明天计划</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="border-color:var(--secondary);"></div>
+        <div class="timeline-card">
+          <h4>入职第 3 个月</h4>
+          <span class="phase-goal">目标：独当一面，规划发展</span>
+          <ul>
+            <li>能够独立负责一个模块的需求开发，从方案设计到上线</li>
+            <li>参与一次技术评审或代码 review，提出有价值的建议</li>
+            <li>和直属上级做一次正式的 1v1 沟通，了解对你的期望和评价</li>
+            <li>总结试用期的工作成果，用数据说话</li>
+            <li>制定转正后的学习计划：需要补什么技术短板，往哪个方向深耕</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ DETAIL PANEL (常见问题+策略) ═══════════════ -->
+  <div class="detail-panel" id="detailPanel">
+    <button class="detail-back" onclick="closeDetail()">&#x2190; 返回服务中心</button>
+    <div class="detail-header">
+      <h2>常见问题与回答策略</h2>
+      <p>以下 6 个问题是 AI 基于你的简历（Java开发、Spring Boot、MyBatis、Redis、MySQL）和你目标岗位（Java开发工程师·应届生）生成的个性化面试问题。</p>
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <div style="text-align:center;margin-top:32px;padding:24px;background:var(--bg);border-radius:var(--radius);">
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:4px;">&#x1F6E0; 以上内容由 AI 基于你的简历和岗位实时生成</p>
+      <p style="font-size:12px;color:var(--text-muted);">每次生成结果不同，建议保存有价值的回答思路</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <div class="footer-note" id="footerNote">
+    <strong>求职护航</strong> 是 AI简历优化平台的增值服务，购买优化套餐即可免费解锁全部面试辅导功能。
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// Mock Data — 6 personalized questions
+// ═══════════════════════════════════════════════
+const mockQuestions = [
+  {
+    q: "请做一个简单的自我介绍",
+    intent: "考察表达能力、逻辑性和与岗位的匹配度",
+    difficulty: "必问",
+    difficultyClass: "must",
+    hint: "控制在1-2分钟，按「教育背景→技术栈→项目经历→求职动机」结构展开，不要复述简历。你在简历里写了Spring Boot和Redis实战经验，这部分要重点提到。",
+    reference: "面试官好，我是张三，XX大学计算机专业应届毕业生。在校期间主要使用Java技术栈，熟练掌握Spring Boot、MyBatis、MySQL和Redis。我独立完成过一个校园招聘平台项目，从需求分析到部署上线全程参与，使用Redis做请求队列优化了简历投递接口，把响应时间从2秒降到200毫秒。我对贵司的XX业务方向非常感兴趣，希望能在这个岗位上继续成长。"
+  },
+  {
+    q: "你在项目中遇到的最大技术挑战是什么？怎么解决的？",
+    intent: "深挖项目真实性和解决问题的能力",
+    difficulty: "高频",
+    difficultyClass: "high",
+    hint: "选你简历里校园招聘平台项目讲——Redis并发优化那个亮点。按STAR框架：情境（高峰期简历投递并发压力）→任务（优化投递接口响应）→行动（Redis队列+异步处理）→结果（响应时间降90%）。强调你个人的贡献。",
+    reference: "我在做校园招聘平台时，最大的挑战是高峰期简历投递的并发处理。当时投递接口响应时间接近2秒，用户反馈很慢。我分析后发现是同步处理简历解析导致的。我的解决方案是用Redis做请求队列，先把投递请求快速写入队列立即返回，再异步消费队列做简历解析和存储。结果是接口响应时间从2秒降到200毫秒，支撑了500+用户的并发访问。如果现在重做，我会再加上数据库慢查询的索引优化，当时这块经验不足做得还不够好。"
+  },
+  {
+    q: "说说你对Spring框架的理解",
+    intent: "考察Java基础知识的扎实程度",
+    difficulty: "基础",
+    difficultyClass: "base",
+    hint: "从IOC、AOP两个核心概念切入，结合你在校园招聘平台项目中的实际使用场景说明，比背定义更有说服力。可以提到Spring Boot的自动配置简化了项目搭建。",
+    reference: "Spring的核心是IOC和AOP。IOC就是控制反转，把对象的创建和管理交给Spring容器，我们只需要通过注解声明依赖就行。我在项目里通过@Autowired注入Service和Repository，不用自己new对象。AOP是面向切面编程，我在项目里用AOP做了统一的接口日志记录和异常处理，避免在每个方法里写重复代码。另外Spring Boot的自动配置帮我们省了很多XML配置，起步更快，适合快速搭建项目。"
+  },
+  {
+    q: "MySQL索引的原理是什么？什么情况下索引会失效？",
+    intent: "考察数据库基础知识和实际经验",
+    difficulty: "基础",
+    difficultyClass: "base",
+    hint: "先讲B+树结构，再说最左前缀原则和常见的索引失效场景。结合你简历里项目的数据量举例子，说明你确实在实际中使用过索引优化。",
+    reference: "MySQL索引底层用的是B+树，数据只存在叶子节点，非叶子节点存索引键，这样树的高度低、IO次数少。索引失效的常见情况有：在索引列上做函数运算或计算、使用LIKE '%xxx'左模糊、违反最左前缀原则、使用OR连接非索引列、隐式类型转换等。我在项目里对简历投递表的投递时间和用户ID建了联合索引，查询某用户的投递记录时性能提升很明显。"
+  },
+  {
+    q: "你为什么选择我们公司？",
+    intent: "考察求职动机、对公司的了解程度",
+    difficulty: "高频",
+    difficultyClass: "high",
+    hint: "面试前一定要查公司的主营业务、行业地位、近期动态。不要只说「公司很好」，要说出具体的业务方向和技术挑战，结合自己的职业规划来回答，让面试官觉得你是经过思考的选择而非海投。",
+    reference: "我关注贵司主要有三个原因。第一，贵司在XX领域的业务规模和行业地位，对于应届生来说是一个很好的起点。第二，我看到贵司最近在XX方向有一些新的尝试，这个方向技术挑战大，和我的技术栈也比较匹配，我希望能在这样的项目中快速成长。第三，我了解到贵司对新人有比较完善的培养机制，我希望第一份工作能在一个有成长体系的环境里打好基础。"
+  },
+  {
+    q: "你未来的职业规划是什么？",
+    intent: "考察稳定性和成长潜力",
+    difficulty: "高频",
+    difficultyClass: "high",
+    hint: "分短期（1年）和中期（3年）说，短期侧重技术沉淀和快速上手，中期侧重业务贡献和技术深度。不要太虚，要让人感觉你有方向但也不脱离现实。",
+    reference: "短期一年内，我希望快速融入团队，把Java技术栈的基础打扎实，能独立承担模块级别的开发任务。同时深入学习分布式系统和微服务架构，把工作中用到的中间件原理搞清楚。中期三年内，我希望成为团队在某个技术方向上的骨干，比如高并发或数据存储方向，不仅能把需求做好，还能从技术方案上为团队提供有价值的建议。"
+  }
+];
+
+// ═══════════════════════════════════════════════
+// Hub ⇄ Detail navigation
+// ═══════════════════════════════════════════════
+function openDetail() {
+  document.getElementById('hubGrid').classList.add('hub-hidden');
+  document.getElementById('footerNote').classList.add('hub-hidden');
+  document.getElementById('detailPanel').classList.add('active');
+  document.getElementById('mainHeader').querySelector('h1').textContent = '常见问题与回答策略';
+  document.getElementById('mainHeader').querySelector('.subtitle').textContent = '基于你的简历和目标岗位，AI 生成个性化面试问题';
+  document.getElementById('mainHeader').querySelector('.header-badge').textContent = '个性化生成';
+  renderQuestions();
+  document.getElementById('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeDetail() {
+  document.getElementById('hubGrid').classList.remove('hub-hidden');
+  document.getElementById('footerNote').classList.remove('hub-hidden');
+  document.getElementById('detailPanel').classList.remove('active');
+  document.getElementById('mainHeader').querySelector('h1').textContent = '求职护航';
+  document.getElementById('mainHeader').querySelector('.subtitle').textContent = '基于你的简历内容和目标岗位，AI 为你量身定制面试策略，助你拿下心仪 Offer';
+  document.getElementById('mainHeader').querySelector('.header-badge').textContent = 'AI 个性化定制';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════════
+// Expand / Collapse
+// ═══════════════════════════════════════════════
+function toggleExpand(sectionId, cardEl) {
+  const section = document.getElementById(sectionId);
+  const isActive = section.classList.contains('active');
+
+  document.querySelectorAll('.expanded-section').forEach(s => s.classList.remove('active'));
+
+  if (!isActive) {
+    section.classList.add('active');
+    const hubGrid = document.getElementById('hubGrid');
+    section.style.display = 'block';
+    hubGrid.after(section);
+    section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function closeExpand(sectionId) {
+  const section = document.getElementById(sectionId);
+  section.classList.remove('active');
+  setTimeout(() => { section.style.display = ''; }, 350);
+  document.querySelector('.container').appendChild(section);
+}
+
+// ═══════════════════════════════════════════════
+// Accordion (面试中 hand-rolled)
+// ═══════════════════════════════════════════════
+function toggleAccordion(triggerEl) {
+  const item = triggerEl.parentElement;
+  item.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════
+// Render Questions + Mock Answer
+// ═══════════════════════════════════════════════
+function renderQuestions() {
+  let html = '';
+  mockQuestions.forEach((item, i) => {
+    html += `
+      <div class="question-card">
+        <div class="question-top">
+          <span class="question-num">0${i + 1}</span>
+          <span class="question-text">${item.q}</span>
+          <span class="difficulty-tag ${item.difficultyClass}">${item.difficulty}</span>
+        </div>
+        <div class="question-meta">
+          <div class="meta-item">
+            <span class="mi-icon">&#x1F441;</span>
+            <span>面试官意图：${item.intent}</span>
+          </div>
+          <div class="meta-item">
+            <span class="mi-icon">&#x1F4A1;</span>
+            <span>${item.hint}</span>
+          </div>
+        </div>
+        <div class="mock-section">
+          <span class="mock-trigger" onclick="toggleMock(this, ${i})">&#x270F; 模拟作答</span>
+          <div class="mock-area" id="mockArea${i}">
+            <textarea placeholder="在这里写出你的回答...&#10;&#10;比如：面试官好，我是张三...（写完后点击下方按钮查看参考话术对比）" id="mockInput${i}"></textarea>
+            <button class="mock-submit" onclick="submitMock(${i})">&#x2728; 提交并对比参考话术</button>
+            <div class="mock-result" id="mockResult${i}">
+              <div class="compare-grid">
+                <div class="compare-col user">
+                  <h4>&#x1F4DD; 你的回答</h4>
+                  <p id="userAnswer${i}"></p>
+                </div>
+                <div class="compare-col ref">
+                  <h4>&#x2B50; 参考话术</h4>
+                  <p>${item.reference}</p>
+                </div>
+              </div>
+              <div class="self-check">
+                <strong>&#x2705; 自我检查清单：</strong>
+                <li>你是否提到了核心技术栈（Spring Boot、MySQL、Redis）？</li>
+                <li>你是否有具体的项目数据支撑（如响应时间从2秒降到200毫秒）？</li>
+                <li>你的回答是否控制在1-2分钟内？</li>
+                <li>你是否表达了明确的求职动机？</li>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('questionsContainer').innerHTML = html;
+}
+
+function toggleMock(triggerEl, index) {
+  const area = document.getElementById('mockArea' + index);
+  const isActive = area.classList.contains('active');
+  if (isActive) {
+    area.classList.remove('active');
+    triggerEl.textContent = '✏ 模拟作答';
+  } else {
+    area.classList.add('active');
+    triggerEl.textContent = '✕ 收起';
+    setTimeout(() => { document.getElementById('mockInput' + index).focus(); }, 100);
+  }
+}
+
+function submitMock(index) {
+  const input = document.getElementById('mockInput' + index);
+  const answer = input.value.trim();
+  if (!answer) {
+    input.style.borderColor = 'var(--accent)';
+    input.placeholder = '请先输入你的回答再提交！';
+    input.focus();
+    setTimeout(() => { input.style.borderColor = ''; }, 1500);
+    return;
+  }
+  document.getElementById('userAnswer' + index).textContent = answer;
+  const result = document.getElementById('mockResult' + index);
+  result.classList.add('active');
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+
+</body>
+</html>
