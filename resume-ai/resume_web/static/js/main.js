@@ -29,6 +29,23 @@ import {
     getQueryParam
 } from './components.js';
 
+// sessionStorage keys — 集中声明，禁止各处用裸字符串
+const KEYS = {
+  TOKEN: 'access_token',
+  DIAGNOSE_RESULT: 'diagnoseResult',
+  DIAGNOSE_REMAIN: 'diagnoseRemain',
+  RESUME_TEXT: 'resumeText',
+  JOB_DESCRIPTION: 'jobDescription',
+  OPTIMIZE_REMAIN: 'optimizeRemain',
+  OPTIMIZE_VERSION: 'optimizeVersion',
+  IS_STREAMING: 'isStreaming',
+  FROM_PAGE: 'fromPage',
+  FEEDBACK_DIAGNOSE: 'feedback_diagnose',
+  FEEDBACK_OPTIMIZE: 'feedback_optimize',
+  FEEDBACK_PREFIX: 'feedback_',
+  OPTIMIZED_TEXT: 'optimizedText'
+};
+
 // ═══════════════════════════════════════════════
 // 用户反馈（全局，供页面 onclick 调用）
 // ═══════════════════════════════════════════════
@@ -42,7 +59,7 @@ window._doFeedback = async function(type, rating, btn) {
         await submitFeedback(type, rating);
         if (actions) actions.style.display = 'none';
         if (thanks) thanks.style.display = 'block';
-        sessionStorage.setItem('feedback_' + type, '1');
+        sessionStorage.setItem(KEYS.FEEDBACK_PREFIX + type, '1');
     } catch (_) {
         // 静默失败
     }
@@ -78,7 +95,7 @@ function initIndexPage() {
         currentPath: window.location.pathname,
         fullURL: window.location.href,
         sessionStorageKeys: Object.keys(sessionStorage),
-        hasAccessToken: !!sessionStorage.getItem('access_token')
+        hasAccessToken: !!sessionStorage.getItem(KEYS.TOKEN)
     });
     
     // 检查登录状态
@@ -634,10 +651,10 @@ function initIndexPage() {
             countdownInterval = null;
             
             // 存储结果
-            sessionStorage.setItem('diagnoseResult', JSON.stringify(result.diagnose_result));
-            sessionStorage.setItem('diagnoseRemain', result.diagnose_remain);
-            sessionStorage.setItem('resumeText', resumeText);
-            sessionStorage.setItem('jobDescription', job);
+            sessionStorage.setItem(KEYS.DIAGNOSE_RESULT, JSON.stringify(result.diagnose_result));
+            sessionStorage.setItem(KEYS.DIAGNOSE_REMAIN, result.diagnose_remain);
+            sessionStorage.setItem(KEYS.RESUME_TEXT, resumeText);
+            sessionStorage.setItem(KEYS.JOB_DESCRIPTION, job);
             
             // 完成进度显示
             updateDiagnosisProgress(7, 100, '完成');
@@ -812,8 +829,8 @@ function initIndexPage() {
 // 诊断页面初始化
 function initDiagnosePage() {
     // 获取诊断结果和简历文本
-    const diagnoseResultStr = sessionStorage.getItem('diagnoseResult');
-    const resumeText = sessionStorage.getItem('resumeText');
+    const diagnoseResultStr = sessionStorage.getItem(KEYS.DIAGNOSE_RESULT);
+    const resumeText = sessionStorage.getItem(KEYS.RESUME_TEXT);
     
     console.log('diagnoseResultStr:', diagnoseResultStr ? '存在' : '不存在');
     console.log('resumeText:', resumeText ? `存在，长度: ${resumeText.length}` : '不存在');
@@ -992,8 +1009,8 @@ function initDiagnosePage() {
             }
             
             // 同时更新 sessionStorage 中的数据
-            sessionStorage.setItem('diagnoseRemain', info.diagnose_remain);
-            sessionStorage.setItem('optimizeRemain', info.optimize_remain);
+            sessionStorage.setItem(KEYS.DIAGNOSE_REMAIN, info.diagnose_remain);
+            sessionStorage.setItem(KEYS.OPTIMIZE_REMAIN, info.optimize_remain);
         } catch (e) {
             console.error('获取会员信息失败:', e);
             showError('获取会员信息失败，请重新登录');
@@ -1030,7 +1047,7 @@ function initDiagnosePage() {
             console.log('会员信息:', info);
             
             if (info.optimize_remain > 0) {
-                const resumeText = sessionStorage.getItem('resumeText');
+                const resumeText = sessionStorage.getItem(KEYS.RESUME_TEXT);
                 console.log('简历文本长度:', resumeText ? resumeText.length : 0);
                 
                 if (!resumeText) {
@@ -1043,9 +1060,9 @@ function initDiagnosePage() {
                 }
                 
                 // 保存需要优化的信息并跳转到优化页面
-                sessionStorage.setItem('resumeText', resumeText);
-                sessionStorage.setItem('optimizeVersion', 'A');
-                sessionStorage.setItem('isStreaming', 'true');
+                sessionStorage.setItem(KEYS.RESUME_TEXT, resumeText);
+                sessionStorage.setItem(KEYS.OPTIMIZE_VERSION, 'A');
+                sessionStorage.setItem(KEYS.IS_STREAMING, 'true');
                 
                 console.log('准备跳转到 optimization.html');
                 // 直接跳转到优化页面
@@ -1053,7 +1070,7 @@ function initDiagnosePage() {
             } else {
                 console.log('优化次数不足，跳转到 payment.html');
                 // 存储当前页面来源，以便支付成功后跳转回来
-                sessionStorage.setItem('fromPage', 'diagnose');
+                sessionStorage.setItem(KEYS.FROM_PAGE, 'diagnose');
                 window.location.href = 'payment.html';
             }
         } catch (e) {
@@ -1081,7 +1098,7 @@ function initDiagnosePage() {
     renderPageFooter('diagnose');
 
     // 显示反馈栏（仅登录用户 + 未评价过）
-    if (getToken() && !sessionStorage.getItem('feedback_diagnose')) {
+    if (getToken() && !sessionStorage.getItem(KEYS.FEEDBACK_DIAGNOSE)) {
         const fb = document.getElementById('feedbackBar');
         if (fb) fb.style.display = 'block';
     }
@@ -1110,8 +1127,8 @@ function initOptimizationPage() {
     }
 
     // 检查是否有优化数据（流式模式下优化文本尚未保存，需放行）
-    const storedOptimizedText = sessionStorage.getItem('optimizedText');
-    const isStreaming = sessionStorage.getItem('isStreaming') === 'true';
+    const storedOptimizedText = sessionStorage.getItem(KEYS.OPTIMIZED_TEXT);
+    const isStreaming = sessionStorage.getItem(KEYS.IS_STREAMING) === 'true';
     if (!storedOptimizedText && !isStreaming) {
         window.location.href = 'diagnose.html';
         return;
@@ -1217,10 +1234,10 @@ function initOptimizationPage() {
             try {
                 console.log(`第 ${i + 1} 次尝试优化简历...`);
                 
-                const jobDescription = sessionStorage.getItem('jobDescription') || '';
+                const jobDescription = sessionStorage.getItem(KEYS.JOB_DESCRIPTION) || '';
                 const diagnoseResult = (() => {
                     try {
-                        const raw = sessionStorage.getItem('diagnoseResult');
+                        const raw = sessionStorage.getItem(KEYS.DIAGNOSE_RESULT);
                         return raw ? JSON.parse(raw) : null;
                     } catch (_) { return null; }
                 })();
@@ -1261,8 +1278,8 @@ function initOptimizationPage() {
                         // 优化完成
                         console.log('优化完成，剩余次数:', optimizeRemain);
                         // 保存结果
-                        sessionStorage.setItem('optimizedText', optimizedResumeText);
-                        sessionStorage.setItem('optimizeRemain', optimizeRemain);
+                        sessionStorage.setItem(KEYS.OPTIMIZED_TEXT, optimizedResumeText);
+                        sessionStorage.setItem(KEYS.OPTIMIZE_REMAIN, optimizeRemain);
                         
                         // 显示完成信息（移除光标）
                         if (renderTimer) clearTimeout(renderTimer);
@@ -1271,7 +1288,7 @@ function initOptimizationPage() {
                         optimizedContent.scrollTop = optimizedContent.scrollHeight;
 
                         // 显示反馈栏（仅登录用户 + 未评价过）
-                        if (getToken() && !sessionStorage.getItem('feedback_optimize')) {
+                        if (getToken() && !sessionStorage.getItem(KEYS.FEEDBACK_OPTIMIZE)) {
                             const fb = document.getElementById('feedbackBar');
                             if (fb) fb.style.display = 'block';
                         }
@@ -1306,14 +1323,14 @@ function initOptimizationPage() {
     }
 
     async function loadDataFromStorage() {
-        let storedOptimizedText = sessionStorage.getItem('optimizedText');
-        const isStreaming = sessionStorage.getItem('isStreaming') === 'true';
-        const resumeText = sessionStorage.getItem('resumeText');
-        const version = sessionStorage.getItem('optimizeVersion') || 'A';
-        const jobDescription = sessionStorage.getItem('jobDescription') || '';
+        let storedOptimizedText = sessionStorage.getItem(KEYS.OPTIMIZED_TEXT);
+        const isStreaming = sessionStorage.getItem(KEYS.IS_STREAMING) === 'true';
+        const resumeText = sessionStorage.getItem(KEYS.RESUME_TEXT);
+        const version = sessionStorage.getItem(KEYS.OPTIMIZE_VERSION) || 'A';
+        const jobDescription = sessionStorage.getItem(KEYS.JOB_DESCRIPTION) || '';
         const diagnoseResult = (() => {
             try {
-                const raw = sessionStorage.getItem('diagnoseResult');
+                const raw = sessionStorage.getItem(KEYS.DIAGNOSE_RESULT);
                 return raw ? JSON.parse(raw) : null;
             } catch (_) { return null; }
         })();
@@ -1321,7 +1338,7 @@ function initOptimizationPage() {
 
         if (isStreaming && resumeText) {
             // 清除 streaming 标记
-            sessionStorage.removeItem('isStreaming');
+            sessionStorage.removeItem(KEYS.IS_STREAMING);
             
             // 显示加载状态
             optimizedContent.innerHTML = `
@@ -1363,7 +1380,7 @@ function initOptimizationPage() {
             optimizedContent.innerHTML = formatResumeText(optimizedResumeText);
 
             // 显示反馈栏（仅登录用户 + 未评价过）
-            if (getToken() && !sessionStorage.getItem('feedback_optimize')) {
+            if (getToken() && !sessionStorage.getItem(KEYS.FEEDBACK_OPTIMIZE)) {
                 const fb = document.getElementById('feedbackBar');
                 if (fb) fb.style.display = 'block';
             }
@@ -1676,7 +1693,7 @@ function initPaymentPage() {
         }, 100);
 
         const from = getQueryParam('from');
-        const resumeText = sessionStorage.getItem('resumeText');
+        const resumeText = sessionStorage.getItem(KEYS.RESUME_TEXT);
         
         // 无论是否有简历文本，都先跳转到支付成功页面
         // 在payok.html中根据情况决定是否跳转到diagnose.html

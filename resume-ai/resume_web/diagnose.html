@@ -150,10 +150,12 @@
 
     <script type="module" src="static/js/main.js"></script>
     <script>
+    // sessionStorage keys — 与 main.js KEYS 保持一致
+    var K_DIAGNOSE_RESULT = 'diagnoseResult';
     // 动态渲染优先级引导
     (function() {
         try {
-            var raw = sessionStorage.getItem('diagnoseResult');
+            var raw = sessionStorage.getItem(K_DIAGNOSE_RESULT);
             if (!raw) return;
             var result = JSON.parse(raw);
             if (!result.dimensions) return;

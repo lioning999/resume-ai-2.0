@@ -107,14 +107,20 @@
         <script type="module" src="static/js/main.js"></script>
         <script type="module">
             import { getMemberInfo } from './static/js/api.js';
-            
+
+            // sessionStorage keys — 与 main.js KEYS 保持一致
+            const K_RESUME_TEXT = 'resumeText';
+            const K_FROM_PAGE = 'fromPage';
+            const K_OPTIMIZE_REMAIN = 'optimizeRemain';
+            const K_DIAGNOSE_REMAIN = 'diagnoseRemain';
+
             // 自动跳转到诊断页面的逻辑
             document.addEventListener('DOMContentLoaded', function() {
                 // 检查是否有简历文本存储在sessionStorage中
-                const resumeText = sessionStorage.getItem('resumeText');
-                
+                const resumeText = sessionStorage.getItem(K_RESUME_TEXT);
+
                 // 检查是否是从诊断页面跳转过来的
-                const fromPage = sessionStorage.getItem('fromPage');
+                const fromPage = sessionStorage.getItem(K_FROM_PAGE);
                 
                 if (fromPage === 'diagnose') {
                     // 如果是从诊断页面跳转过来的，跳转回诊断页面
@@ -135,8 +141,8 @@
                     async function checkMemberInfo() {
                         try {
                             // 从 sessionStorage 获取当前的剩余次数
-                            const storedOptimizeRemain = sessionStorage.getItem('optimizeRemain');
-                            const storedDiagnoseRemain = sessionStorage.getItem('diagnoseRemain');
+                            const storedOptimizeRemain = sessionStorage.getItem(K_OPTIMIZE_REMAIN);
+                            const storedDiagnoseRemain = sessionStorage.getItem(K_DIAGNOSE_REMAIN);
                             const currentOptimizeRemain = parseInt(storedOptimizeRemain) || 0;
                             const currentDiagnoseRemain = parseInt(storedDiagnoseRemain) || 0;
                             
@@ -157,8 +163,8 @@
                             
                             if (optimizeIncreased || diagnoseIncreased) {
                                 console.log(`会员信息已更新 - 优化次数：${currentOptimizeRemain} → ${newOptimizeRemain}, 诊断次数：${currentDiagnoseRemain} → ${newDiagnoseRemain}`);
-                                sessionStorage.setItem('optimizeRemain', newOptimizeRemain);
-                                sessionStorage.setItem('diagnoseRemain', newDiagnoseRemain);
+                                sessionStorage.setItem(K_OPTIMIZE_REMAIN, newOptimizeRemain);
+                                sessionStorage.setItem(K_DIAGNOSE_REMAIN, newDiagnoseRemain);
                                 return true;
                             } else {
                                 console.log(`会员信息未变化 - 优化次数：${newOptimizeRemain}, 诊断次数：${newDiagnoseRemain}`);
@@ -217,7 +223,7 @@
                     async function checkMemberInfo() {
                         try {
                             // 从 sessionStorage 获取当前的剩余次数
-                            const storedOptimizeRemain = sessionStorage.getItem('optimizeRemain');
+                            const storedOptimizeRemain = sessionStorage.getItem(K_OPTIMIZE_REMAIN);
                             const currentOptimizeRemain = parseInt(storedOptimizeRemain);
                             // 如果解析失败，使用0
                             const validCurrentOptimizeRemain = isNaN(currentOptimizeRemain) ? 0 : currentOptimizeRemain;
@@ -235,8 +241,8 @@
                             // 如果剩余次数增加了，说明支付回调已完成
                             if (newOptimizeRemain > validCurrentOptimizeRemain) {
                                 console.log(`会员信息已更新，剩余次数: ${newOptimizeRemain}`);
-                                sessionStorage.setItem('optimizeRemain', newOptimizeRemain);
-                                sessionStorage.setItem('diagnoseRemain', data.diagnose_remain);
+                                sessionStorage.setItem(K_OPTIMIZE_REMAIN, newOptimizeRemain);
+                                sessionStorage.setItem(K_DIAGNOSE_REMAIN, data.diagnose_remain);
                                 return true;
                             }
                         } catch (error) {

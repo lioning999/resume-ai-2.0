@@ -6,6 +6,9 @@ const baseUrl = (() => {
     return location.protocol + '//' + location.hostname;
 })();
 
+// sessionStorage keys
+const KEYS = { TOKEN: 'access_token' };
+
 // 统一的 API 封装函数
 /**
  * 作用：统一处理所有 API 请求，包含参数校验、错误处理、错误上报
@@ -66,7 +69,7 @@ export async function callApi(endpoint, options = {}) {
  * 禁止：禁止将令牌存储在其他地方（如localStorage），禁止记录完整令牌到日志
  */
 export function getToken() {
-    return sessionStorage.getItem("access_token");
+    return sessionStorage.getItem(KEYS.TOKEN);
 }
 
 // 保存token
@@ -76,7 +79,7 @@ export function getToken() {
  * 禁止：禁止在多个地方直接操作sessionStorage，禁止存储不安全的token
  */
 export function setToken(token) {
-    sessionStorage.setItem("access_token", token);
+    sessionStorage.setItem(KEYS.TOKEN, token);
 }
 
 // 清除token（登出，但我们不做登出功能）
@@ -86,7 +89,7 @@ export function setToken(token) {
  * 禁止：禁止不清除令牌就直接重试，禁止在其他地方手动操作sessionStorage
  */
 export function clearToken() {
-    sessionStorage.removeItem("access_token");
+    sessionStorage.removeItem(KEYS.TOKEN);
 }
 
 // 处理响应，自动抛出错误

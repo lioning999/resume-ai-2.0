@@ -5,6 +5,16 @@
  */
 import { fetchInterviewQuestionsStream, submitFeedback } from './api.js';
 
+// sessionStorage keys — 集中声明
+const KEYS = {
+  TOKEN: 'access_token',
+  RESUME_TEXT: 'resumeText',
+  JOB_DESCRIPTION: 'jobDescription',
+  INTERVIEW_QUESTIONS: 'interviewQuestions',
+  FEEDBACK_INTERVIEW: 'feedback_interview',
+  FEEDBACK_PREFIX: 'feedback_'
+};
+
 // ═══════════════════════════════════════════════
 // Global feedback functions (exposed for HTML onclick)
 // ═══════════════════════════════════════════════
@@ -17,7 +27,7 @@ window._doFeedback = async function(type, rating, btn) {
     await submitFeedback(type, rating);
     if (actions) actions.style.display = 'none';
     if (thanks) thanks.style.display = 'block';
-    sessionStorage.setItem('feedback_' + type, '1');
+    sessionStorage.setItem(KEYS.FEEDBACK_PREFIX + type, '1');
   } catch (_) {}
 };
 
@@ -25,11 +35,11 @@ window._doFeedback = async function(type, rating, btn) {
 // State detection
 // ═══════════════════════════════════════════════
 const isDemoMode = new URLSearchParams(window.location.search).get('mode') === 'demo'
-  && !sessionStorage.getItem('access_token');
+  && !sessionStorage.getItem(KEYS.TOKEN);
 
-const token = sessionStorage.getItem('access_token');
-const resumeText = sessionStorage.getItem('resumeText');
-const jobDescription = sessionStorage.getItem('jobDescription');
+const token = sessionStorage.getItem(KEYS.TOKEN);
+const resumeText = sessionStorage.getItem(KEYS.RESUME_TEXT);
+const jobDescription = sessionStorage.getItem(KEYS.JOB_DESCRIPTION);
 const hasRealData = token && resumeText && jobDescription;
 
 if (isDemoMode) {
@@ -58,7 +68,7 @@ async function loadQuestions() {
     return;
   }
 
-  const cached = sessionStorage.getItem('interviewQuestions');
+  const cached = sessionStorage.getItem(KEYS.INTERVIEW_QUESTIONS);
   if (cached) {
     try {
       const questions = JSON.parse(cached);
@@ -83,7 +93,7 @@ async function loadQuestions() {
     (total) => {
       clearInterval(_loadingTimer);
       if (total > 0) {
-        sessionStorage.setItem('interviewQuestions', JSON.stringify(_allQuestions));
+        sessionStorage.setItem(KEYS.INTERVIEW_QUESTIONS, JSON.stringify(_allQuestions));
         updateResumeContext();
         hideLoadingOverlay(() => { openDetail(); showFeedbackBar(); });
       } else {
@@ -176,7 +186,7 @@ function updateResumeContext() {
 
 function showFeedbackBar() {
   if (!token) return;
-  if (sessionStorage.getItem('feedback_interview')) return;
+  if (sessionStorage.getItem(KEYS.FEEDBACK_INTERVIEW)) return;
   const fb = document.getElementById('feedbackBar');
   if (fb) fb.style.display = 'block';
 }
