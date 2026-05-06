@@ -7,8 +7,7 @@
     <link rel="stylesheet" href="static/css/diagnosis.css">
     <!-- 引入图标库 -->
     <link rel="stylesheet" href="static/css/fa-minimal.css">
-    <!-- 引入现代字体 -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 字体使用系统默认（common.css 中定义） -->
 </head>
 <body>
     <div class="container">
@@ -115,6 +114,16 @@
                     <!-- 优化建议将通过JavaScript动态生成 -->
                 </ul>
             </div>
+        </div>
+
+        <!-- 用户反馈 -->
+        <div class="feedback-bar" id="feedbackBar" style="display:none; text-align:center; padding:24px 20px; margin:24px 0; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius);">
+            <p style="font-size:14px; color:var(--text-secondary); margin:0 0 14px 0;">这份诊断报告对你有帮助吗？</p>
+            <div id="feedbackActions">
+                <button class="feedback-btn feedback-btn-good" id="fbGood" onclick="window._doFeedback('diagnose',1,this)">👍 有帮助</button>
+                <button class="feedback-btn feedback-btn-bad" id="fbBad" onclick="window._doFeedback('diagnose',-1,this)">👎 不准确</button>
+            </div>
+            <p id="feedbackThanks" style="display:none; font-size:14px; color:var(--accent); margin:0;">感谢反馈 ✓</p>
         </div>
 
         <!-- 底部 CTA 引导卡 -->

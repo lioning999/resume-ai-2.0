@@ -6,7 +6,7 @@
     <title>AI简历优化结果 | 智能优化展示</title>
     <link rel="stylesheet" href="static/css/optimization.css">
     <link rel="stylesheet" href="static/css/fa-minimal.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- 字体使用系统默认（common.css 中定义） -->
 </head>
 <body>
     <div class="container">
@@ -35,6 +35,16 @@
                     <p style="color: var(--gray-500); text-align: center;">加载中...</p>
                 </div>
             </div>
+        </div>
+
+        <!-- 用户反馈 -->
+        <div class="feedback-bar" id="feedbackBar" style="display:none; text-align:center; padding:24px 20px; margin:24px 0; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius);">
+            <p style="font-size:14px; color:var(--text-secondary); margin:0 0 14px 0;">优化结果对你有帮助吗？</p>
+            <div id="feedbackActions">
+                <button class="feedback-btn feedback-btn-good" id="fbGood" onclick="window._doFeedback('optimize',1,this)">👍 有帮助</button>
+                <button class="feedback-btn feedback-btn-bad" id="fbBad" onclick="window._doFeedback('optimize',-1,this)">👎 不准确</button>
+            </div>
+            <p id="feedbackThanks" style="display:none; font-size:14px; color:var(--accent); margin:0;">感谢反馈 ✓</p>
         </div>
 
         <!-- 操作按钮 -->

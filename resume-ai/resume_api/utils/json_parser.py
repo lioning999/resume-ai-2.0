@@ -1,33 +1,4 @@
-"""
-JSON解析工具模块
-
-【文件作用】
-- 提供安全的JSON解析功能
-- 处理JSON解析异常
-- 提供默认值支持
-
-【方法列表】
-- safe_parse_json(data, fallback=None): 安全解析JSON字符串
-
-【调用示例】
-```python
-from utils.json_parser import safe_parse_json
-
-result = safe_parse_json('{"key": "value"}', fallback={})
-```
-
-【调用方】
-- Qwen服务：解析AI返回的JSON结果
-- 其他需要JSON解析的模块
-
-【核心功能】
-- 安全JSON解析
-- 异常处理
-- 默认值支持
-
-【依赖项】
-- json: Python标准库
-"""
+""" JSON解析工具模块 """
 
 import json
 import logging

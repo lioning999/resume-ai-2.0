@@ -635,3 +635,102 @@ body::before {
 .rq-compact { padding-left: 18px; }
 .rq-compact li { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.55; }
 .rq-warning { font-size: 11px; color: var(--accent); margin-top: 14px; text-align: center; }
+
+/* ══════════════════════════════════════════
+   Full-page Loading Overlay
+   ══════════════════════════════════════════ */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.5s ease;
+}
+
+.loading-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-inner {
+  text-align: center;
+  max-width: 400px;
+  padding: 40px 24px;
+}
+
+.loading-icon {
+  font-size: 48px;
+  margin-bottom: 20px;
+}
+
+.loading-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.loading-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+.loading-bar-track {
+  width: 100%;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.loading-bar-fill {
+  height: 100%;
+  width: 5%;
+  background: linear-gradient(90deg, var(--accent), #7c5cfc);
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+.loading-status {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ══════════════════════════════════════════
+   Back link
+   ══════════════════════════════════════════ */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 16px;
+  transition: color var(--transition);
+}
+
+.back-link:hover {
+  color: var(--accent);
+}
+
+/* 用户反馈按钮 */
+.feedback-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 12px 28px; border: 1px solid var(--border); border-radius: 50px;
+  font-size: 14px; font-family: inherit; cursor: pointer;
+  background: #fff; color: var(--text); margin: 0 6px;
+  transition: all 0.2s ease;
+}
+.feedback-btn:hover { transform: scale(1.05); border-color: var(--accent); }
+.feedback-btn.active { opacity: 0.5; pointer-events: none; }
+.feedback-btn-good.active { background: var(--accent-soft); border-color: var(--accent); }
+.feedback-btn-bad.active { background: rgba(239,68,68,0.08); border-color: #EF4444; color: #EF4444; }

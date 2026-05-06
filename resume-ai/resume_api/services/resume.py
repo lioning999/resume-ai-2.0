@@ -34,6 +34,7 @@ def _load_prompt(name: str) -> str:
 
 DIAGNOSE_SYSTEM = _load_prompt('diagnose')
 OPTIMIZE_SYSTEM = _load_prompt('optimize')
+INTERVIEW_SYSTEM = _load_prompt('interview')
 
 def build_optimize_user_prompt(resume_text: str, version: str,
                                 job_description: str = "", fix_list: Optional[list] = None) -> str:
@@ -265,11 +266,12 @@ class QwenService:
         system_prompt = DIAGNOSE_SYSTEM.replace("{{job_description}}", job_description)
         system_prompt = system_prompt.replace("{{resume_text}}", resume_text)
         user_content = "请根据岗位描述对简历进行诊断并返回JSON结果。"
-        prompt = system_prompt + "\n\n" + user_content
 
         try:
-            logger.info(f"开始调用AI诊断服务，提示词长度: {len(prompt)}")
-            raw_result = await self.async_optimizer.optimize(prompt, stream=False, enable_thinking=True)
+            logger.info(f"开始调用AI诊断服务，提示词长度: {len(system_prompt)}")
+            raw_result = await self.async_optimizer.optimize(
+                user_content, stream=False, enable_thinking=True, system_prompt=system_prompt
+            )
             logger.info(f"AI诊断服务调用成功，返回结果长度: {len(raw_result) if isinstance(raw_result, str) else 0}")
         except Exception as e:
             logger.error(f"AI诊断服务调用失败: {type(e).__name__}: {str(e)}")
@@ -300,6 +302,16 @@ class QwenService:
         system_prompt = system_prompt.replace("{{version}}", version)
         user_prompt = build_optimize_user_prompt(resume_text, version, job_description, fix_list)
         return await self.async_optimizer.optimize(user_prompt, stream=stream, system_prompt=system_prompt)
+
+    async def generate_interview_questions(self, job_description: str, resume_text: str):
+        system_prompt = INTERVIEW_SYSTEM.replace("{{job_description}}", job_description)
+        system_prompt = system_prompt.replace("{{resume_text}}", resume_text)
+        user_content = "请根据简历和岗位描述生成6道个性化面试题，返回JSON格式。"
+
+        logger.info(f"开始流式生成面试题，提示词长度: {len(system_prompt)}")
+        return await self.async_optimizer.optimize(
+            user_content, stream=True, enable_thinking=False, system_prompt=system_prompt
+        )
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -363,6 +375,8 @@ class ResumeService:
                 raise HTTPException(status_code=400, detail="诊断次数不足")
 
             await conn.commit()
+            await cursor.close()
+            await AsyncDatabaseConnection.close_connection(conn)
             logger.info("预检查事务提交成功，释放数据库连接")
 
             async with QwenService(Config) as qwen_service:
@@ -381,6 +395,13 @@ class ResumeService:
 
             await conn.commit()
             logger.info(f"诊断事务提交成功，剩余次数: {new_diagnose_remain}")
+
+            # 异步写快照（失败不影响诊断响应）
+            try:
+                await ResumeService._save_snapshot(openid, resume_text, job_description, diagnose_result)
+            except Exception as snapshot_err:
+                logger.warning(f"简历快照写入失败（不影响诊断流程）: {mask_openid(openid)} error={str(snapshot_err)}")
+
             return diagnose_result, new_diagnose_remain
         except HTTPException:
             if conn:
@@ -412,6 +433,99 @@ class ResumeService:
                     await AsyncDatabaseConnection.close_connection(conn)
                 except Exception:
                     pass
+
+    @staticmethod
+    async def generate_interview_questions(resume_text: str, job_description: str, openid: str):
+        logger.info(f"生成面试题，简历长度: {len(resume_text)}, 职位描述长度: {len(job_description)}, openid: {mask_openid(openid)}")
+
+        start_time = time.time()
+        try:
+            ResumeService._validate_resume_text(resume_text)
+            ResumeService._validate_job_description(job_description)
+            ResumeService._validate_openid(openid)
+
+            async with QwenService(Config) as qwen_service:
+                result = await qwen_service.generate_interview_questions(job_description, resume_text)
+
+            return ResumeService._create_interview_stream_generator(result, start_time)
+        except HTTPException:
+            raise
+        except Exception as e:
+            elapsed = time.time() - start_time
+            logger.error(f"AI面试题生成服务失败: {type(e).__name__}: {str(e)}, 耗时: {elapsed:.2f}秒")
+            from utils.exceptions import handle_exception
+            app_error = handle_exception(e)
+            raise app_error.to_http_exception()
+
+    @staticmethod
+    async def _create_interview_stream_generator(chunk_generator, start_time):
+        """SSE 流式生成器：逐题推送面试题"""
+        import asyncio
+        buffer = ""
+        yielded_count = 0
+        last_heartbeat = time.time()
+
+        async for chunk in chunk_generator:
+            current_time = time.time()
+            if current_time - last_heartbeat > 30:
+                yield "event: heartbeat\ndata: {}\n\n"
+                last_heartbeat = current_time
+
+            if isinstance(chunk, str):
+                buffer += chunk
+
+            # Try to extract complete question objects
+            new_questions, buffer = ResumeService._extract_questions_from_buffer(buffer)
+            for q in new_questions:
+                yield f"event: question\ndata: {json.dumps(q, ensure_ascii=False)}\n\n"
+                yielded_count += 1
+
+        # Final parse: try to get remaining questions from full JSON
+        if yielded_count < 6:
+            parsed = safe_parse_json(buffer, fallback={"questions": []})
+            remaining = parsed.get("questions", []) if isinstance(parsed, dict) else []
+            for q in remaining[yielded_count:]:
+                yield f"event: question\ndata: {json.dumps(q, ensure_ascii=False)}\n\n"
+                yielded_count += 1
+
+        elapsed = time.time() - start_time
+        logger.info(f"面试题流式生成完成，耗时: {elapsed:.2f}秒，问题数: {yielded_count}")
+        yield f"event: complete\ndata: {{\"total\":{yielded_count}}}\n\n"
+
+    @staticmethod
+    def _extract_questions_from_buffer(buffer: str):
+        """从部分JSON流中提取完整的question对象"""
+        results = []
+        remaining = buffer
+
+        while True:
+            start = remaining.find('{"q":')
+            if start == -1:
+                break
+
+            depth = 0
+            end = -1
+            for i in range(start, len(remaining)):
+                if remaining[i] == '{':
+                    depth += 1
+                elif remaining[i] == '}':
+                    depth -= 1
+                    if depth == 0:
+                        end = i + 1
+                        break
+
+            if end == -1:
+                break  # incomplete object
+
+            obj_str = remaining[start:end]
+            try:
+                obj = json.loads(obj_str)
+                results.append(obj)
+                remaining = remaining[end:]
+            except json.JSONDecodeError:
+                break  # wait for more data
+
+        return results, remaining
 
     @staticmethod
     async def _deduct_quota(openid: str, field: str, conn, cursor, current_remain: int,
@@ -631,7 +745,7 @@ class ResumeService:
                     logger.error(f"关闭游标失败: {str(e)}")
             if db_conn is not None:
                 try:
-                    await db_conn.close()
+                    await AsyncDatabaseConnection.close_connection(db_conn)
                 except Exception as e:
                     logger.error(f"关闭数据库连接失败: {str(e)}")
 
@@ -720,3 +834,48 @@ class ResumeService:
             raise HTTPException(status_code=400, detail="用户标识格式错误")
         if len(openid) < 10:
             raise HTTPException(status_code=400, detail="用户标识格式错误")
+
+    # ── 简历快照 + 用户反馈 ──
+
+    @staticmethod
+    async def _save_snapshot(openid: str, resume_text: str, job_description: str, diagnose_result: dict):
+        """诊断后写入一条简历快照（每次诊断新增一条）"""
+        conn = await AsyncDatabaseConnection.get_connection()
+        cursor = await conn.cursor()
+        try:
+            await cursor.execute(
+                "INSERT INTO resume_snapshots (openid, resume_text, job_description, diagnose_result) "
+                "VALUES (%s, %s, %s, %s)",
+                (openid, resume_text, job_description, json.dumps(diagnose_result, ensure_ascii=False))
+            )
+            await conn.commit()
+            logger.info(f"简历快照写入成功: {mask_openid(openid)}")
+        except Exception:
+            await conn.rollback()
+            raise
+        finally:
+            if cursor:
+                await cursor.close()
+            if conn:
+                await AsyncDatabaseConnection.close_connection(conn)
+
+    @staticmethod
+    async def save_feedback(openid: str, feedback_type: str, rating: int, comment: Optional[str] = None):
+        """保存用户反馈"""
+        conn = await AsyncDatabaseConnection.get_connection()
+        cursor = await conn.cursor()
+        try:
+            await cursor.execute(
+                "INSERT INTO user_feedback (openid, feedback_type, rating, comment) VALUES (%s, %s, %s, %s)",
+                (openid, feedback_type, rating, comment)
+            )
+            await conn.commit()
+            logger.info(f"用户反馈保存成功: {mask_openid(openid)} type={feedback_type} rating={rating}")
+        except Exception as e:
+            await conn.rollback()
+            raise
+        finally:
+            if cursor:
+                await cursor.close()
+            if conn:
+                await AsyncDatabaseConnection.close_connection(conn)

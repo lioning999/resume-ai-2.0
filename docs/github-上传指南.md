@@ -1,7 +1,7 @@
 # GitHub 上传指南 — AI简历项目
 
 > 最后更新：2026-05-04 | 仓库：https://github.com/lioning999/resume.git
-
+https://github.com/lioning999/resume/tree/refactor/flatten-architecture
 ---
 
 ## 一、环境配置（一次性）

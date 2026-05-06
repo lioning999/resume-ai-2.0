@@ -3,7 +3,7 @@
 
 from fastapi import APIRouter, Depends, File, UploadFile
 from fastapi.responses import JSONResponse, StreamingResponse
-from models import UploadResponse, DiagnoseRequest, DiagnoseResponse, OptimizeRequest, OptimizeResponse
+from models import UploadResponse, DiagnoseRequest, DiagnoseResponse, OptimizeRequest, OptimizeResponse, InterviewRequest, FeedbackRequest
 from services.resume import ResumeService
 from config import Config
 from utils.logger import get_logger
@@ -50,3 +50,19 @@ async def optimize(req: OptimizeRequest, openid: str = Depends(get_current_openi
         content={"code": 200, "message": "优化成功", "data": result},
         headers={"Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache", "Expires": "0"}
     )
+
+
+@router.post("/interview-questions")
+async def interview_questions(req: InterviewRequest, openid: str = Depends(get_current_openid)):
+    result = await ResumeService.generate_interview_questions(req.resume_text, req.job_description, openid)
+    return StreamingResponse(
+        result,
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "Connection": "keep-alive", "X-Accel-Buffering": "no"}
+    )
+
+
+@router.post("/feedback")
+async def submit_feedback(req: FeedbackRequest, openid: str = Depends(get_current_openid)):
+    await ResumeService.save_feedback(openid, req.feedback_type.value, req.rating, req.comment)
+    return JSONResponse({"code": 200, "data": None, "message": "感谢反馈"})

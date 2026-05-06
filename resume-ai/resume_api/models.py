@@ -1,6 +1,6 @@
 """Pydantic 请求/响应模型"""
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, validator
 from typing import Optional, Dict, Any
 from datetime import datetime
 from enum import Enum
@@ -23,6 +23,29 @@ class LoginResponse(BaseModel):
 class DiagnoseRequest(BaseModel):
     resume_text: str = Field(..., description="简历文本")
     job_description: str = Field(..., description="职位描述")
+
+
+class InterviewRequest(BaseModel):
+    resume_text: str = Field(..., min_length=100, description="简历文本")
+    job_description: str = Field(..., min_length=20, description="职位描述")
+
+
+class FeedbackType(str, Enum):
+    DIAGNOSE = "diagnose"
+    OPTIMIZE = "optimize"
+    INTERVIEW = "interview"
+
+
+class FeedbackRequest(BaseModel):
+    feedback_type: FeedbackType = Field(..., description="反馈场景：diagnose/optimize/interview")
+    rating: int = Field(..., description="1=满意, -1=不满意")
+    comment: Optional[str] = Field(default=None, max_length=500, description="可选文字补充")
+
+    @validator('rating')
+    def rating_must_be_1_or_minus1(cls, v):
+        if v not in (1, -1):
+            raise ValueError('rating 必须为 1 或 -1')
+        return v
 
 
 class OptimizeRequest(BaseModel):

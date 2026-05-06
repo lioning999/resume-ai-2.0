@@ -98,7 +98,7 @@ class AsyncDatabaseConnection:
 
 
 def init_mysql_tables():
-    """创建 members 和 orders 表（如不存在）"""
+    """创建 members、orders、resume_snapshots、user_feedback 表（如不存在）"""
     conn = DatabaseConnection.get_connection()
     cursor = conn.cursor()
     try:
@@ -137,8 +137,46 @@ def init_mysql_tables():
         ''')
         logger.info("订单表创建成功")
 
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS resume_snapshots (
+                id              INT AUTO_INCREMENT PRIMARY KEY COMMENT '自增主键',
+                openid          VARCHAR(100)  NOT NULL COMMENT '用户唯一标识',
+                resume_text     TEXT          NOT NULL COMMENT '清洗后的简历全文',
+                job_description VARCHAR(500)  NULL     COMMENT '目标岗位描述',
+                diagnose_result JSON          NULL     COMMENT 'AI诊断结果',
+                created_at      TIMESTAMP     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+                INDEX idx_snap_openid (openid)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ''')
+        logger.info("简历快照表创建成功")
+        # 迁移：UNIQUE → 普通 INDEX，允许每次诊断新增一条
+        try:
+            cursor.execute("ALTER TABLE resume_snapshots DROP INDEX idx_snap_openid")
+            logger.info("快照表旧UNIQUE索引已删除")
+        except Exception:
+            pass
+        try:
+            cursor.execute("ALTER TABLE resume_snapshots ADD INDEX idx_snap_openid (openid)")
+        except Exception:
+            pass
+
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS user_feedback (
+                id              INT AUTO_INCREMENT PRIMARY KEY COMMENT '自增主键',
+                openid          VARCHAR(100)  NOT NULL COMMENT '用户唯一标识',
+                feedback_type   ENUM('diagnose','optimize','interview') NOT NULL COMMENT '反馈场景',
+                rating          TINYINT       NOT NULL COMMENT '1=满意, -1=不满意',
+                comment         VARCHAR(500)  NULL     COMMENT '可选文字补充',
+                created_at      TIMESTAMP     DEFAULT CURRENT_TIMESTAMP COMMENT '反馈时间',
+                INDEX idx_fb_openid (openid),
+                INDEX idx_fb_type (feedback_type),
+                INDEX idx_fb_created (created_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+        ''')
+        logger.info("用户反馈表创建成功")
+
         conn.commit()
-        logger.info("MySQL 表初始化完成")
+        logger.info("MySQL 表初始化完成（4张表）")
     except Exception as e:
         conn.rollback()
         logger.error(f"MySQL 表初始化失败: {e}")

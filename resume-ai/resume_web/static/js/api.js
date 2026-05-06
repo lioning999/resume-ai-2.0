@@ -1,134 +1,27 @@
-/**
- * API调用封装模块
- * 
- * 【文件作用】
- * - 封装所有API调用，提供统一的错误处理和认证管理
- * - 根据环境自动配置API基础URL
- * - 实现微信登录、简历处理和支付相关功能
- * 
- * 【方法列表】
- * - callApi(endpoint, options): 统一API调用函数
- * - getToken(): 获取存储的JWT令牌
- * - setToken(token): 保存JWT令牌
- * - clearToken(): 清除JWT令牌
- * - getHeaders(): 构建包含JWT认证的请求头
- * - handleResponse(response): 统一处理HTTP响应
- * - wechatLogin(code): 微信OAuth2登录
- * - getMemberInfo(): 获取会员信息
- * - uploadResume(file): 上传简历文件
- * - diagnoseResume(jobDesc, resumeText): 简历诊断
- * - queryOrder(outTradeNo): 查询订单状态
- * - createOrder(plan): 创建微信支付订单
- * - optimizeResumeStream(resumeText, version, onData, onComplete, onError): 流式简历优化
- * 
- * 【调用示例】
- * ```javascript
- * // 调用API
- * import { callApi, wechatLogin, uploadResume } from './api.js';
- * 
- * // 微信登录
- * const loginResult = await wechatLogin(wechatCode);
- * 
- * // 上传简历
- * const resumeText = await uploadResume(file);
- * 
- * // 调用其他API
- * const data = await callApi('/auth/some-endpoint', {
- *   method: 'POST',
- *   body: JSON.stringify({ data: 'value' })
- * });
- * ```
- * 
- * 【调用方】
- * - main.js: 主应用逻辑
- * - 其他需要API调用的前端模块
- * 
- * 【核心功能】
- * - API基础URL配置
- * - 统一错误处理
- * - JWT令牌管理
- * - 微信登录集成
- * - 简历处理API
- * - 支付流程API
- * 
- * 【依赖项】
- * - 浏览器原生API: fetch, sessionStorage, sendBeacon
- * - 无外部库依赖
- * 
- * 【配置项】
- * - 开发环境: 自动使用当前主机和端口
- * - 生产环境: 固定使用 https://ai.zgnongda.cn
- */
-
-// static/js/api.js
-/**
- * 作用：根据当前环境动态配置API基础URL
- * 条件或者场景：所有API调用依赖此基础URL，自动区分开发和生产环境
- * 禁止：禁止硬编码特定环境URL，禁止在生产环境暴露开发配置
- */
-// 根据当前环境自动选择API基础URL
+// 自动检测 baseUrl：开发环境用本地 8000，生产环境用同域
 const baseUrl = (() => {
-    if (window.location.hostname === "localhost" ||
-        window.location.hostname === "127.0.0.1") {
-        return "http://127.0.0.1:8000";
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        return 'http://127.0.0.1:8000';
     }
-    return "https://ai.zgnongda.cn";
+    return location.protocol + '//' + location.hostname;
 })();
-
-// 生成唯一错误ID
-/**
- * 作用：生成唯一的错误追踪ID
- * 条件或者场景：错误上报时必须包含此ID，便于后端定位问题
- */
-function generateErrorId() {
-    return Math.random().toString(36).substring(2, 10);
-}
-
-// 错误上报函数
-/**
- * 作用：将前端错误上报到后端日志系统
- * 条件或者场景：任何未捕获的错误或业务错误必须调用此函数
- * 禁止：禁止静默忽略错误，禁止上报不完整的错误信息
- */
-function reportError(error) {
-    const reportData = {
-        error_id: generateErrorId(),
-        message: error.message || '未知错误',
-        code: error.code || 5000,
-        url: window.location.href,
-        timestamp: new Date().toISOString()
-    };
-    
-    console.log('[ERROR-REPORT] 上报错误（已禁用）:', reportData);
-    
-    // 使用 sendBeacon 确保页面关闭前也能上报
-    if (navigator.sendBeacon) {
-        navigator.sendBeacon(`${baseUrl}/auth/error`, JSON.stringify(reportData));
-    }
-}
 
 // 统一的 API 封装函数
 /**
  * 作用：统一处理所有 API 请求，包含参数校验、错误处理、错误上报
  * 条件或者场景：所有 API 调用必须通过此函数，禁止直接使用 fetch
  * 禁止：禁止绕过此函数直接调用 fetch，禁止忽略错误处理
- * 
+ *
  * @param {string} endpoint - API 端点路径（必须以 / 开头）
  * @param {Object} options - fetch 配置选项
  * @returns {Promise<any>} - 返回 API 响应数据
  */
 export async function callApi(endpoint, options = {}) {
-    // 参数校验
     if (!endpoint) {
-        const error = new Error('Endpoint 不能为空');
-        reportError(error);
-        throw error;
+        throw new Error('Endpoint 不能为空');
     }
-    
     if (!endpoint.startsWith('/')) {
-        const error = new Error('Endpoint 必须以 / 开头');
-        reportError(error);
-        throw error;
+        throw new Error('Endpoint 必须以 / 开头');
     }
     
     // 自动添加 token
@@ -161,13 +54,7 @@ export async function callApi(endpoint, options = {}) {
         const data = await handleResponse(response);
         return data;
     } catch (error) {
-        console.error('[API-DEBUG] callApi() fetch失败:', {
-            fullUrl: fullUrl,
-            errorName: error.name,
-            errorMessage: error.message,
-            errorStack: error.stack?.substring(0, 300)
-        });
-        reportError(error);
+        console.error('[API] fetch失败:', fullUrl, error.message);
         throw error;
     }
 }
@@ -200,20 +87,6 @@ export function setToken(token) {
  */
 export function clearToken() {
     sessionStorage.removeItem("access_token");
-}
-
-// 通用请求头（带JWT）
-/**
- * 作用：构建包含JWT认证的标准HTTP请求头
- * 条件或者场景：所有需要认证的API调用必须使用此函数获取请求头
- * 禁止：禁止手动拼接Authorization头，禁止在未登录时调用此函数
- */
-function getHeaders() {
-    const token = getToken();
-    return {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
-    };
 }
 
 // 处理响应，自动抛出错误
@@ -272,7 +145,6 @@ export async function wechatLogin(code) {
     // 参数校验
     if (!code || typeof code !== 'string') {
         const error = new Error('授权码不能为空且必须为字符串');
-        reportError(error);
         throw error;
     }
     
@@ -302,7 +174,6 @@ export async function exchangeAuthCode(code) {
     // 参数校验
     if (!code || typeof code !== 'string') {
         const error = new Error('认证code不能为空且必须为字符串');
-        reportError(error);
         throw error;
     }
     
@@ -357,13 +228,11 @@ export async function uploadResume(file) {
     // 参数校验
     if (!file) {
         const error = new Error('文件不能为空');
-        reportError(error);
         throw error;
     }
     
     if (!(file instanceof File)) {
         const error = new Error('必须是 File 类型');
-        reportError(error);
         throw error;
     }
     
@@ -413,13 +282,11 @@ export async function diagnoseResume(jobDesc, resumeText) {
     // 参数校验
     if (!jobDesc || typeof jobDesc !== 'string') {
         const error = new Error('岗位描述不能为空且必须为字符串');
-        reportError(error);
         throw error;
     }
     
     if (!resumeText || typeof resumeText !== 'string') {
         const error = new Error('简历文本不能为空且必须为字符串');
-        reportError(error);
         throw error;
     }
     
@@ -475,7 +342,6 @@ export async function queryOrder(outTradeNo) {
     // 参数校验
     if (!outTradeNo || typeof outTradeNo !== 'string') {
         const error = new Error('订单号不能为空且必须为字符串');
-        reportError(error);
         throw error;
     }
     
@@ -495,7 +361,6 @@ export async function createOrder(plan) {
     // 参数校验
     if (!plan && plan !== 1 && plan !== 2) {
         const error = new Error('套餐类型不能为空');
-        reportError(error);
         throw error;
     }
     
@@ -522,35 +387,30 @@ export async function optimizeResumeStream(resumeText, version = "A", jobDescrip
     // 参数校验
     if (!resumeText || typeof resumeText !== 'string') {
         const error = new Error('简历文本不能为空且必须为字符串');
-        reportError(error);
         onError(error);
         return;
     }
     
     if (typeof version !== 'string') {
         const error = new Error('版本号必须为字符串');
-        reportError(error);
         onError(error);
         return;
     }
     
     if (typeof onData !== 'function') {
         const error = new Error('onData 必须是函数');
-        reportError(error);
         onError(error);
         return;
     }
     
     if (typeof onComplete !== 'function') {
         const error = new Error('onComplete 必须是函数');
-        reportError(error);
         onError(error);
         return;
     }
     
     if (typeof onError !== 'function') {
         const error = new Error('onError 必须是函数');
-        reportError(error);
         onError(error);
         return;
     }
@@ -584,7 +444,6 @@ export async function optimizeResumeStream(resumeText, version = "A", jobDescrip
                 // response body is not JSON, use default message
             }
             const error = new Error(message);
-            reportError(error);
             onError(error);
             return;
         }
@@ -687,9 +546,110 @@ export async function optimizeResumeStream(resumeText, version = "A", jobDescrip
         }
     } catch (error) {
         console.error('流式优化请求失败:', error);
-        reportError(error);
         onError(error);
     }
+}
+
+// ---------- AI 面试题生成 ----------
+/**
+ * 作用：根据简历文本和目标岗位，调用 AI 生成 6 道个性化面试题
+ * 条件或者场景：用户在 interview-hub 页面且已登录，sessionStorage 中有 resumeText 和 jobDescription
+ * 禁止：禁止在未登录状态下调用，禁止频繁调用（每次会消耗 AI token）
+ */
+export async function fetchInterviewQuestionsStream(resumeText, jobDescription, onQuestion, onComplete, onError) {
+    if (!resumeText || typeof resumeText !== 'string') {
+        onError(new Error('简历文本不能为空'));
+        return;
+    }
+    if (!jobDescription || typeof jobDescription !== 'string') {
+        onError(new Error('岗位描述不能为空'));
+        return;
+    }
+    if (resumeText.length < 100) {
+        onError(new Error('简历文本过短（最少100字）'));
+        return;
+    }
+    if (jobDescription.length < 20) {
+        onError(new Error('岗位描述过短（最少20字）'));
+        return;
+    }
+
+    try {
+        const response = await fetch(`${baseUrl}/resume/interview-questions`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${getToken()}`
+            },
+            body: JSON.stringify({ resume_text: resumeText, job_description: jobDescription })
+        });
+
+        if (!response.ok) {
+            let message = `HTTP ${response.status}`;
+            try {
+                const err = await response.json();
+                message = err.message || err.detail || message;
+            } catch (_) {}
+            onError(new Error(message));
+            return;
+        }
+
+        const reader = response.body.getReader();
+        let buffer = '';
+        let questionCount = 0;
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += new TextDecoder('utf-8').decode(value);
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+
+            for (const line of lines) {
+                if (!line.startsWith('data: ')) continue;
+                const dataStr = line.slice(6);
+                if (!dataStr) continue;
+
+                try {
+                    const data = JSON.parse(dataStr);
+                    if (data.event === 'question' || data.q) {
+                        questionCount++;
+                        onQuestion(data);
+                    } else if (data.event === 'complete') {
+                        onComplete(questionCount);
+                        return;
+                    }
+                } catch (_) {}
+            }
+        }
+        onComplete(questionCount);
+    } catch (e) {
+        onError(e);
+    }
+}
+
+// 保留同步版本作为备选（向后兼容）
+export async function fetchInterviewQuestions(resumeText, jobDescription) {
+    return new Promise((resolve, reject) => {
+        const questions = [];
+        fetchInterviewQuestionsStream(
+            resumeText, jobDescription,
+            (q) => questions.push(q),
+            () => resolve(questions),
+            (e) => reject(e)
+        );
+    });
+}
+
+export async function submitFeedback(type, rating, comment) {
+    const body = { feedback_type: type, rating };
+    if (comment) body.comment = comment;
+    return callApi('/resume/feedback', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+    });
 }
 
 // 导出baseUrl供其他模块使用

@@ -8,7 +8,22 @@
 </head>
 <body>
 
+<!-- ═══════════════ FULL-PAGE LOADING OVERLAY ═══════════════ -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-inner">
+    <div class="loading-icon">&#x1F3AF;</div>
+    <h2 class="loading-title">AI 正在分析你的简历</h2>
+    <p class="loading-desc">为你生成个性化面试策略，预计需要 15–30 秒</p>
+    <div class="loading-bar-track">
+      <div class="loading-bar-fill" id="loadingBarFill"></div>
+    </div>
+    <p class="loading-status" id="loadingStatus">等待 AI 响应...</p>
+  </div>
+</div>
+
 <div class="container">
+
+  <a href="index.html" class="back-link">&larr; 返回首页</a>
 
   <!-- ═══════════════ HEADER ═══════════════ -->
   <header class="header" id="mainHeader">
@@ -17,7 +32,7 @@
     <p class="subtitle">基于你的简历内容和目标岗位，AI 为你量身定制面试策略，助你拿下心仪 Offer</p>
     <div class="resume-context">
       <span class="dot"></span>
-      简历已优化：<strong>张三</strong> · 目标岗位：<strong>Java开发工程师</strong> · 应届生
+      加载中...
     </div>
   </header>
 
@@ -366,7 +381,7 @@
     <button class="detail-back" onclick="closeDetail()">&#x2190; 返回服务中心</button>
     <div class="detail-header">
       <h2>常见问题与回答策略</h2>
-      <p>以下 6 个问题是 AI 基于你的简历（Java开发、Spring Boot、MyBatis、Redis、MySQL）和你目标岗位（Java开发工程师·应届生）生成的个性化面试问题。</p>
+      <p>以下 6 个问题是 AI 基于你的简历内容和目标岗位生成的个性化面试问题，每个问题配有面试官意图分析和参考话术。</p>
     </div>
 
     <div id="questionsContainer"></div>
@@ -374,6 +389,16 @@
     <div style="text-align:center;margin-top:32px;padding:24px;background:var(--bg);border-radius:var(--radius);">
       <p style="font-size:14px;color:var(--text-muted);margin-bottom:4px;">&#x1F6E0; 以上内容由 AI 基于你的简历和岗位实时生成</p>
       <p style="font-size:12px;color:var(--text-muted);">每次生成结果不同，建议保存有价值的回答思路</p>
+    </div>
+
+    <!-- 用户反馈 -->
+    <div class="feedback-bar" id="feedbackBar" style="display:none; text-align:center; padding:24px 20px; margin:24px 0; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius);">
+      <p style="font-size:14px; color:var(--text-secondary); margin:0 0 14px 0;">AI 生成的面试题对你有帮助吗？</p>
+      <div id="feedbackActions">
+        <button class="feedback-btn feedback-btn-good" id="fbGood" onclick="window._doFeedback('interview',1,this)">👍 有帮助</button>
+        <button class="feedback-btn feedback-btn-bad" id="fbBad" onclick="window._doFeedback('interview',-1,this)">👎 不准确</button>
+      </div>
+      <p id="feedbackThanks" style="display:none; font-size:14px; color:var(--accent); margin:0;">感谢反馈 ✓</p>
     </div>
   </div>
 
@@ -384,6 +409,6 @@
 
 </div>
 
-<script src="static/js/interview-hub.js"></script>
+<script type="module" src="static/js/interview-hub.js"></script>
 </body>
 </html>

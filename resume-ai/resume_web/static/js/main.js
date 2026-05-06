@@ -1,55 +1,6 @@
 /**
  * 主JS文件 - 整合所有页面功能
- * 
- * 【文件作用】
- * - 整合所有页面的功能逻辑
- * - 处理微信登录和用户认证
- * - 实现简历上传、诊断和优化流程
- * - 管理页面间的跳转和状态
- * 
- * 【方法列表】
- * - init(): 页面初始化函数
- * - initIndexPage(): 首页初始化
- * - initDiagnosePage(): 诊断页面初始化
- * - initOptimizationPage(): 优化页面初始化
- * - initPaymentPage(): 支付页面初始化
- * - checkLogin(): 检查登录状态
- * - handleWechatCallback(): 处理微信登录回调
- * - updateCharCount(): 字符计数更新
- * - updateGenerateButton(): 更新生成按钮状态
- * - handleFile(): 文件验证与显示
- * - startDiagnosisProcess(): 启动诊断流程
- * - renderDiagnoseResult(): 渲染诊断结果
- * 
- * 【调用示例】
- * ```javascript
- * // 页面加载时自动初始化
- * window.addEventListener('DOMContentLoaded', init);
- * 
- * // 手动调用登录检查
- * checkLogin().then(() => {
- *   console.log('登录状态检查完成');
- * });
- * ```
- * 
- * 【调用方】
- * - 浏览器：页面加载时自动调用
- * - 其他JS文件：通过导入使用相关功能
- * 
- * 【核心功能】
- * - 页面初始化与路由
- * - 微信登录与认证
- * - 简历上传与处理
- * - 诊断与优化流程
- * - 支付流程管理
- * 
- * 【依赖项】
- * - ./api.js: API调用封装
- * - ./components.js: 通用组件
- * - Font Awesome: 图标库
- * 
- * 【配置项】
- * - 无特殊配置项，依赖api.js中的baseUrl配置
+ 
  */
 
 // 导入API函数和基础URL
@@ -65,6 +16,7 @@ import {
     createOrder,
     optimizeResumeStream,
     queryOrder,
+    submitFeedback,
     baseUrl
 } from './api.js';
 
@@ -76,6 +28,25 @@ import {
     showConfirm,
     getQueryParam
 } from './components.js';
+
+// ═══════════════════════════════════════════════
+// 用户反馈（全局，供页面 onclick 调用）
+// ═══════════════════════════════════════════════
+window._doFeedback = async function(type, rating, btn) {
+    const bar = document.getElementById('feedbackBar');
+    if (!bar) return;
+    const actions = bar.querySelector('#feedbackActions');
+    const thanks = bar.querySelector('#feedbackThanks');
+
+    try {
+        await submitFeedback(type, rating);
+        if (actions) actions.style.display = 'none';
+        if (thanks) thanks.style.display = 'block';
+        sessionStorage.setItem('feedback_' + type, '1');
+    } catch (_) {
+        // 静默失败
+    }
+};
 
 // 全局变量
 let currentPage = window.location.pathname.split('/').pop() || 'index.html';
@@ -136,7 +107,7 @@ function initIndexPage() {
                 document.getElementById('uploadSection').style.display = 'block';
                 document.getElementById('memberBadge').style.display = 'flex';
                 document.getElementById('memberBadgeText').textContent = `${info.member_type === 'paid' ? '付费会员' : '免费会员'} · 剩余诊断${info.diagnose_remain}次`;
-                
+
                 console.log('[JWT-DEBUG] checkLogin() 登录状态更新完成:', {
                     loginSectionHidden: true,
                     uploadSectionVisible: true,
@@ -165,21 +136,16 @@ function initIndexPage() {
     // 处理微信登录回调（支持多种认证参数）
     async function handleWechatCallback() {
         console.log('[JWT-DEBUG] handleWechatCallback() 开始执行');
-        const token = getQueryParam('token');        // 直接从URL获取JWT令牌（旧方案）
-        const code = getQueryParam('code');          // 微信授权码（备用方案）
-        const authCode = getQueryParam('auth_code'); // 一次性安全认证code（新方案）
+        const code = getQueryParam('code');          // 微信授权码
+        const authCode = getQueryParam('auth_code'); // 一次性安全认证code
         
         console.log('[JWT-DEBUG] handleWechatCallback() URL参数检查:', {
-            hasToken: !!token,
-            tokenLength: token ? token.length : 0,
             hasCode: !!code,
-            codeLength: code ? code.length : 0,
             hasAuthCode: !!authCode,
-            authCodeLength: authCode ? authCode.length : 0,
             currentURL: window.location.href
         });
-        
-        // 优先级1：使用auth_code参数进行token交换（新安全方案）
+
+        // 使用auth_code参数进行token交换
         if (authCode) {
             try {
                 console.log('[JWT-DEBUG] handleWechatCallback() 使用auth_code参数进行token交换');
@@ -202,38 +168,11 @@ function initIndexPage() {
                 return;
             }
         }
-        
-        // 优先级2：使用token参数直接登录（旧方案）
-        if (token) {
-            try {
-                console.log('[JWT-DEBUG] handleWechatCallback() 使用token参数直接登录');
-                console.log('[JWT-DEBUG] handleWechatCallback() token前缀:', token.substring(0, 30) + '...');
-                
-                // URL解码token（后端进行了URL编码）
-                const decodedToken = decodeURIComponent(token);
-                
-                // 保存到sessionStorage
-                setToken(decodedToken);
-                console.log('[JWT-DEBUG] handleWechatCallback() token保存成功，清除URL参数');
-                
-                // 清除URL参数，避免浏览器历史记录泄露
-                window.history.replaceState({}, document.title, window.location.pathname);
-                
-                // 检查登录状态
-                await checkLogin();
-                showSuccess('登录成功');
-                return;
-            } catch (e) {
-                console.error('[JWT-DEBUG] handleWechatCallback() token处理失败:', e.message, e);
-                showError('登录失败：' + e.message);
-                return;
-            }
-        }
-        
-        // 优先级3：使用微信授权码登录（备用方案）
+
+        // 使用微信授权码登录
         if (code) {
             try {
-                console.log('[JWT-DEBUG] handleWechatCallback() 使用code参数进行微信登录（备用方案）');
+                console.log('[JWT-DEBUG] handleWechatCallback() 使用code参数进行微信登录');
                 await wechatLogin(code);
                 console.log('[JWT-DEBUG] handleWechatCallback() 微信登录成功，清除URL参数');
                 window.history.replaceState({}, document.title, window.location.pathname);
@@ -1140,6 +1079,12 @@ function initDiagnosePage() {
 
     // 渲染页脚信息
     renderPageFooter('diagnose');
+
+    // 显示反馈栏（仅登录用户 + 未评价过）
+    if (getToken() && !sessionStorage.getItem('feedback_diagnose')) {
+        const fb = document.getElementById('feedbackBar');
+        if (fb) fb.style.display = 'block';
+    }
 }
 
 // 优化页面初始化
@@ -1324,6 +1269,12 @@ function initOptimizationPage() {
                         optimizedContent.innerHTML = formatResumeText(optimizedResumeText, true);
                         lastRenderText = optimizedResumeText;
                         optimizedContent.scrollTop = optimizedContent.scrollHeight;
+
+                        // 显示反馈栏（仅登录用户 + 未评价过）
+                        if (getToken() && !sessionStorage.getItem('feedback_optimize')) {
+                            const fb = document.getElementById('feedbackBar');
+                            if (fb) fb.style.display = 'block';
+                        }
                     },
                     (error) => {
                         // 错误处理
@@ -1410,6 +1361,12 @@ function initOptimizationPage() {
         } else {
             optimizedResumeText = storedOptimizedText;
             optimizedContent.innerHTML = formatResumeText(optimizedResumeText);
+
+            // 显示反馈栏（仅登录用户 + 未评价过）
+            if (getToken() && !sessionStorage.getItem('feedback_optimize')) {
+                const fb = document.getElementById('feedbackBar');
+                if (fb) fb.style.display = 'block';
+            }
         }
     }
 

@@ -1,12 +1,36 @@
 /**
  * interview-hub.js — 求职护航 Hub 页交互逻辑
+ * 三态: Demo模式 / 已登录无简历 / 已登录有简历(AI个性化+流式)
+ * 所有后端 API 调用通过 api.js
  */
+import { fetchInterviewQuestionsStream, submitFeedback } from './api.js';
 
 // ═══════════════════════════════════════════════
-// Demo mode detection
+// Global feedback functions (exposed for HTML onclick)
+// ═══════════════════════════════════════════════
+window._doFeedback = async function(type, rating, btn) {
+  const bar = document.getElementById('feedbackBar');
+  if (!bar) return;
+  const actions = bar.querySelector('#feedbackActions');
+  const thanks = bar.querySelector('#feedbackThanks');
+  try {
+    await submitFeedback(type, rating);
+    if (actions) actions.style.display = 'none';
+    if (thanks) thanks.style.display = 'block';
+    sessionStorage.setItem('feedback_' + type, '1');
+  } catch (_) {}
+};
+
+// ═══════════════════════════════════════════════
+// State detection
 // ═══════════════════════════════════════════════
 const isDemoMode = new URLSearchParams(window.location.search).get('mode') === 'demo'
-  && !sessionStorage.getItem('token');
+  && !sessionStorage.getItem('access_token');
+
+const token = sessionStorage.getItem('access_token');
+const resumeText = sessionStorage.getItem('resumeText');
+const jobDescription = sessionStorage.getItem('jobDescription');
+const hasRealData = token && resumeText && jobDescription;
 
 if (isDemoMode) {
   document.getElementById('demoBanner').classList.add('active');
@@ -16,7 +40,293 @@ if (isDemoMode) {
 }
 
 // ═══════════════════════════════════════════════
-// Mock Data — 6 personalized questions
+// Load questions — three-state dispatch + SSE streaming
+// ═══════════════════════════════════════════════
+let _allQuestions = [];
+
+async function loadQuestions() {
+  if (isDemoMode) {
+    renderQuestions(mockQuestions);
+    return;
+  }
+  if (!hasRealData) {
+    if (!token) {
+      showNotLoggedInState();
+    } else {
+      showEmptyState();
+    }
+    return;
+  }
+
+  const cached = sessionStorage.getItem('interviewQuestions');
+  if (cached) {
+    try {
+      const questions = JSON.parse(cached);
+      renderQuestions(questions);
+      updateResumeContext();
+      openDetail();
+      showFeedbackBar();
+      return;
+    } catch (e) { /* parse failed, re-fetch */ }
+  }
+
+  _allQuestions = [];
+  showLoadingOverlay();
+
+  fetchInterviewQuestionsStream(
+    resumeText, jobDescription,
+    (question) => {
+      _allQuestions.push(question);
+      renderQuestions(_allQuestions);
+      updateOverlayProgress(_allQuestions.length);
+    },
+    (total) => {
+      clearInterval(_loadingTimer);
+      if (total > 0) {
+        sessionStorage.setItem('interviewQuestions', JSON.stringify(_allQuestions));
+        updateResumeContext();
+        hideLoadingOverlay(() => { openDetail(); showFeedbackBar(); });
+      } else {
+        hideLoadingOverlay();
+        showErrorState('AI 生成失败，请重试');
+      }
+    },
+    (error) => {
+      clearInterval(_loadingTimer);
+      hideLoadingOverlay();
+      showErrorState(error.message || '网络错误，请检查后端服务');
+    }
+  );
+}
+
+// ═══════════════════════════════════════════════
+// State UI helpers
+// ═══════════════════════════════════════════════
+let _loadingTimer = null;
+
+function showLoadingOverlay() {
+  const overlay = document.getElementById('loadingOverlay');
+  overlay.classList.remove('fade-out');
+  overlay.style.display = 'flex';
+  document.getElementById('loadingBarFill').style.width = '5%';
+  document.getElementById('loadingStatus').textContent = '等待 AI 响应...';
+
+  clearInterval(_loadingTimer);
+  let elapsed = 0;
+  _loadingTimer = setInterval(() => {
+    elapsed++;
+    const el = document.getElementById('loadingStatus');
+    if (el) el.textContent = '正在思考...已等待 ' + elapsed + ' 秒';
+  }, 1000);
+}
+
+function updateOverlayProgress(count) {
+  const pct = Math.min(Math.floor((count / 6) * 100), 100);
+  const bar = document.getElementById('loadingBarFill');
+  if (bar) bar.style.width = pct + '%';
+  const el = document.getElementById('loadingStatus');
+  if (el) el.textContent = '已生成 ' + count + ' / 6 道面试题';
+}
+
+function hideLoadingOverlay(onDone) {
+  const overlay = document.getElementById('loadingOverlay');
+  if (!overlay || overlay.style.display === 'none') {
+    if (onDone) onDone();
+    return;
+  }
+  overlay.classList.add('fade-out');
+  setTimeout(() => {
+    overlay.style.display = 'none';
+    if (onDone) onDone();
+  }, 500);
+}
+
+function showErrorState(msg) {
+  document.getElementById('hubGrid').insertAdjacentHTML('beforebegin',
+    '<div id="errorBanner" style="grid-column:1/-1;text-align:center;padding:24px 20px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--radius);margin-bottom:20px;animation:fadeUp 0.35s ease">' +
+    '<span style="font-size:14px;color:var(--accent);">&#x26A0; ' + msg + '</span>' +
+    ' <button onclick="document.getElementById(\'errorBanner\').remove();window.loadQuestions()" style="margin-left:12px;padding:6px 20px;background:var(--accent);color:#fff;border:none;border-radius:16px;font-size:13px;cursor:pointer">重新生成</button>' +
+    '</div>'
+  );
+}
+
+function showNotLoggedInState() {
+  document.getElementById('hubGrid').innerHTML =
+    '<div style="grid-column:1/-1;text-align:center;padding:60px 20px">' +
+    '<div style="font-size:32px;margin-bottom:16px">&#x1F512;</div>' +
+    '<p style="color:var(--text-secondary);margin-bottom:16px">请先登录，即可解锁 AI 个性化面试辅导</p>' +
+    '<a href="index.html" style="display:inline-block;padding:10px 28px;background:var(--accent);color:#fff;border-radius:20px;font-size:14px;text-decoration:none">去登录</a>' +
+    '</div>';
+}
+
+function showEmptyState() {
+  document.getElementById('hubGrid').innerHTML =
+    '<div style="grid-column:1/-1;text-align:center;padding:60px 20px">' +
+    '<div style="font-size:32px;margin-bottom:16px">&#x1F4C4;</div>' +
+    '<p style="color:var(--text-secondary);margin-bottom:16px">请先上传简历并完成诊断，即可解锁 AI 个性化面试辅导</p>' +
+    '<a href="index.html" style="display:inline-block;padding:10px 28px;background:var(--accent);color:#fff;border-radius:20px;font-size:14px;text-decoration:none">上传简历</a>' +
+    '</div>';
+}
+
+function updateResumeContext() {
+  const headerEl = document.querySelector('.resume-context');
+  if (!headerEl) return;
+  headerEl.innerHTML = '<span class="dot"></span>简历已优化 · <strong>AI 个性化生成</strong>';
+}
+
+function showFeedbackBar() {
+  if (!token) return;
+  if (sessionStorage.getItem('feedback_interview')) return;
+  const fb = document.getElementById('feedbackBar');
+  if (fb) fb.style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════
+// Hub ↔ Detail navigation
+// ═══════════════════════════════════════════════
+function openDetail() {
+  document.getElementById('hubGrid').classList.add('hub-hidden');
+  document.getElementById('footerNote').classList.add('hub-hidden');
+  document.getElementById('detailPanel').classList.add('active');
+  document.getElementById('mainHeader').querySelector('h1').textContent = '常见问题与回答策略';
+  document.getElementById('mainHeader').querySelector('.subtitle').textContent = '基于你的简历和目标岗位，AI 生成个性化面试问题';
+  document.getElementById('mainHeader').querySelector('.header-badge').textContent = '个性化生成';
+  document.getElementById('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeDetail() {
+  document.getElementById('hubGrid').classList.remove('hub-hidden');
+  document.getElementById('footerNote').classList.remove('hub-hidden');
+  document.getElementById('detailPanel').classList.remove('active');
+  document.getElementById('mainHeader').querySelector('h1').textContent = '求职护航';
+  document.getElementById('mainHeader').querySelector('.subtitle').textContent = '基于你的简历内容和目标岗位，AI 为你量身定制面试策略，助你拿下心仪 Offer';
+  document.getElementById('mainHeader').querySelector('.header-badge').textContent = 'AI 个性化定制';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════════
+// Expand / Collapse (module cards)
+// ═══════════════════════════════════════════════
+function toggleExpand(sectionId, cardEl) {
+  const section = document.getElementById(sectionId);
+  const isActive = section.classList.contains('active');
+
+  document.querySelectorAll('.expanded-section').forEach(s => s.classList.remove('active'));
+
+  if (!isActive) {
+    section.classList.add('active');
+    section.style.display = 'block';
+    document.getElementById('hubGrid').after(section);
+    section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function closeExpand(sectionId) {
+  const section = document.getElementById(sectionId);
+  section.classList.remove('active');
+  setTimeout(() => { section.style.display = ''; }, 350);
+  document.querySelector('.container').appendChild(section);
+}
+
+// ═══════════════════════════════════════════════
+// Accordion (面试中 hand-rolled)
+// ═══════════════════════════════════════════════
+function toggleAccordion(triggerEl) {
+  triggerEl.parentElement.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════
+// Render Questions (shared: mock & real)
+// ═══════════════════════════════════════════════
+function renderQuestions(questions) {
+  let html = '';
+  questions.forEach((item, i) => {
+    html +=
+      '<div class="question-card">' +
+        '<div class="question-top">' +
+          '<span class="question-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+          '<span class="question-text">' + esc(item.q) + '</span>' +
+          '<span class="difficulty-tag ' + (item.difficultyClass || 'base') + '">' + esc(item.difficulty || '基础') + '</span>' +
+        '</div>' +
+        '<div class="question-meta">' +
+          '<div class="meta-item"><span class="mi-icon">&#x1F441;</span><span>面试官意图：' + esc(item.intent) + '</span></div>' +
+          '<div class="meta-item"><span class="mi-icon">&#x1F4A1;</span><span>' + esc(item.hint) + '</span></div>' +
+        '</div>' +
+        '<div class="mock-section">' +
+          '<span class="mock-trigger" onclick="window.toggleMock(this, ' + i + ')">&#x270F; 模拟作答</span>' +
+          '<div class="mock-area" id="mockArea' + i + '">' +
+            '<textarea placeholder="在这里写出你的回答..." id="mockInput' + i + '"></textarea>' +
+            '<button class="mock-submit" onclick="window.submitMock(' + i + ')">&#x2728; 提交并对比参考话术</button>' +
+            '<div class="mock-result" id="mockResult' + i + '">' +
+              '<div class="compare-grid">' +
+                '<div class="compare-col user"><h4>&#x1F4DD; 你的回答</h4><p id="userAnswer' + i + '"></p></div>' +
+                '<div class="compare-col ref"><h4>&#x2B50; 参考话术</h4><p>' + esc(item.reference) + '</p></div>' +
+              '</div>' +
+              '<div class="self-check"><strong>&#x2705; 自我检查清单：</strong>' +
+                '<li>你是否提到了核心技术栈？</li>' +
+                '<li>你是否有具体的项目数据支撑？</li>' +
+                '<li>你的回答是否控制在1-2分钟内？</li>' +
+                '<li>你是否表达了明确的求职动机？</li>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  });
+  document.getElementById('questionsContainer').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════
+// Mock Answer interaction
+// ═══════════════════════════════════════════════
+function toggleMock(triggerEl, index) {
+  const area = document.getElementById('mockArea' + index);
+  const isActive = area.classList.contains('active');
+  if (isActive) {
+    area.classList.remove('active');
+    triggerEl.textContent = '✏ 模拟作答';
+  } else {
+    area.classList.add('active');
+    triggerEl.textContent = '✕ 收起';
+    setTimeout(() => { document.getElementById('mockInput' + index).focus(); }, 100);
+  }
+}
+
+function submitMock(index) {
+  const input = document.getElementById('mockInput' + index);
+  const answer = input.value.trim();
+  if (!answer) {
+    input.style.borderColor = 'var(--accent)';
+    input.placeholder = '请先输入你的回答再提交！';
+    input.focus();
+    setTimeout(() => { input.style.borderColor = ''; }, 1500);
+    return;
+  }
+  document.getElementById('userAnswer' + index).textContent = answer;
+  const result = document.getElementById('mockResult' + index);
+  result.classList.add('active');
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ═══════════════════════════════════════════════
+// Expose onclick handlers (module scope → window)
+// ═══════════════════════════════════════════════
+window.loadQuestions = loadQuestions;
+window.openDetail = openDetail;
+window.closeDetail = closeDetail;
+window.toggleExpand = toggleExpand;
+window.closeExpand = closeExpand;
+window.toggleAccordion = toggleAccordion;
+window.toggleMock = toggleMock;
+window.submitMock = submitMock;
+
+// ═══════════════════════════════════════════════
+// Mock Data (demo mode fallback)
 // ═══════════════════════════════════════════════
 const mockQuestions = [
   {
@@ -70,141 +380,6 @@ const mockQuestions = [
 ];
 
 // ═══════════════════════════════════════════════
-// Hub ⇄ Detail navigation
+// Init
 // ═══════════════════════════════════════════════
-function openDetail() {
-  document.getElementById('hubGrid').classList.add('hub-hidden');
-  document.getElementById('footerNote').classList.add('hub-hidden');
-  document.getElementById('detailPanel').classList.add('active');
-  document.getElementById('mainHeader').querySelector('h1').textContent = '常见问题与回答策略';
-  document.getElementById('mainHeader').querySelector('.subtitle').textContent = '基于你的简历和目标岗位，AI 生成个性化面试问题';
-  document.getElementById('mainHeader').querySelector('.header-badge').textContent = '个性化生成';
-  renderQuestions();
-  document.getElementById('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function closeDetail() {
-  document.getElementById('hubGrid').classList.remove('hub-hidden');
-  document.getElementById('footerNote').classList.remove('hub-hidden');
-  document.getElementById('detailPanel').classList.remove('active');
-  document.getElementById('mainHeader').querySelector('h1').textContent = '求职护航';
-  document.getElementById('mainHeader').querySelector('.subtitle').textContent = '基于你的简历内容和目标岗位，AI 为你量身定制面试策略，助你拿下心仪 Offer';
-  document.getElementById('mainHeader').querySelector('.header-badge').textContent = 'AI 个性化定制';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-// ═══════════════════════════════════════════════
-// Expand / Collapse
-// ═══════════════════════════════════════════════
-function toggleExpand(sectionId, cardEl) {
-  const section = document.getElementById(sectionId);
-  const isActive = section.classList.contains('active');
-
-  document.querySelectorAll('.expanded-section').forEach(s => s.classList.remove('active'));
-
-  if (!isActive) {
-    section.classList.add('active');
-    const hubGrid = document.getElementById('hubGrid');
-    section.style.display = 'block';
-    hubGrid.after(section);
-    section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-}
-
-function closeExpand(sectionId) {
-  const section = document.getElementById(sectionId);
-  section.classList.remove('active');
-  setTimeout(() => { section.style.display = ''; }, 350);
-  document.querySelector('.container').appendChild(section);
-}
-
-// ═══════════════════════════════════════════════
-// Accordion (面试中 hand-rolled)
-// ═══════════════════════════════════════════════
-function toggleAccordion(triggerEl) {
-  const item = triggerEl.parentElement;
-  item.classList.toggle('open');
-}
-
-// ═══════════════════════════════════════════════
-// Render Questions + Mock Answer
-// ═══════════════════════════════════════════════
-function renderQuestions() {
-  let html = '';
-  mockQuestions.forEach((item, i) => {
-    html += `
-      <div class="question-card">
-        <div class="question-top">
-          <span class="question-num">0${i + 1}</span>
-          <span class="question-text">${item.q}</span>
-          <span class="difficulty-tag ${item.difficultyClass}">${item.difficulty}</span>
-        </div>
-        <div class="question-meta">
-          <div class="meta-item">
-            <span class="mi-icon">&#x1F441;</span>
-            <span>面试官意图：${item.intent}</span>
-          </div>
-          <div class="meta-item">
-            <span class="mi-icon">&#x1F4A1;</span>
-            <span>${item.hint}</span>
-          </div>
-        </div>
-        <div class="mock-section">
-          <span class="mock-trigger" onclick="toggleMock(this, ${i})">&#x270F; 模拟作答</span>
-          <div class="mock-area" id="mockArea${i}">
-            <textarea placeholder="在这里写出你的回答...&#10;&#10;比如：面试官好，我是张三...（写完后点击下方按钮查看参考话术对比）" id="mockInput${i}"></textarea>
-            <button class="mock-submit" onclick="submitMock(${i})">&#x2728; 提交并对比参考话术</button>
-            <div class="mock-result" id="mockResult${i}">
-              <div class="compare-grid">
-                <div class="compare-col user">
-                  <h4>&#x1F4DD; 你的回答</h4>
-                  <p id="userAnswer${i}"></p>
-                </div>
-                <div class="compare-col ref">
-                  <h4>&#x2B50; 参考话术</h4>
-                  <p>${item.reference}</p>
-                </div>
-              </div>
-              <div class="self-check">
-                <strong>&#x2705; 自我检查清单：</strong>
-                <li>你是否提到了核心技术栈（Spring Boot、MySQL、Redis）？</li>
-                <li>你是否有具体的项目数据支撑（如响应时间从2秒降到200毫秒）？</li>
-                <li>你的回答是否控制在1-2分钟内？</li>
-                <li>你是否表达了明确的求职动机？</li>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>`;
-  });
-  document.getElementById('questionsContainer').innerHTML = html;
-}
-
-function toggleMock(triggerEl, index) {
-  const area = document.getElementById('mockArea' + index);
-  const isActive = area.classList.contains('active');
-  if (isActive) {
-    area.classList.remove('active');
-    triggerEl.textContent = '✏ 模拟作答';
-  } else {
-    area.classList.add('active');
-    triggerEl.textContent = '✕ 收起';
-    setTimeout(() => { document.getElementById('mockInput' + index).focus(); }, 100);
-  }
-}
-
-function submitMock(index) {
-  const input = document.getElementById('mockInput' + index);
-  const answer = input.value.trim();
-  if (!answer) {
-    input.style.borderColor = 'var(--accent)';
-    input.placeholder = '请先输入你的回答再提交！';
-    input.focus();
-    setTimeout(() => { input.style.borderColor = ''; }, 1500);
-    return;
-  }
-  document.getElementById('userAnswer' + index).textContent = answer;
-  const result = document.getElementById('mockResult' + index);
-  result.classList.add('active');
-  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
+loadQuestions();

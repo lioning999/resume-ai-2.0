@@ -63,6 +63,41 @@ AI简历生成与管理应用，支持微信登录、支付、使用次数统计
 
 强成功标准让你能独立循环推进；弱标准（"能跑就行"）则需要不断澄清。
 
+### 5. 代码组织原则
+
+**显式优于隐式，签名即契约。**
+
+- 类型注解写清楚参数和返回值——不要让 AI 猜类型。
+- 参数约束显式写（`@validator` 写 `v in (1,-1)`，靠 `Field(ge=-1,le=1)` 挡不住边界值）。
+- 异步边界在签名中可见：`async` / `await` 不能漏。
+- 不依赖 AI"应该知道"的隐式约定——写出来。
+
+**函数自包含，一跳读完。**
+
+- 一个函数的全部逻辑在 50 行内，AI 一次 `Read` 就能完整理解。
+- 函数不依赖隐式全局状态或远距离副作用。输入→处理→输出，副作用在签名中可预期。
+- 修改一个函数时不需要跳到另一个文件才能理解上下文。
+
+**注释写 WHY，不写 WHAT。**
+
+- WHAT 从命名和类型就能读出来，写注释是纯 token 浪费。
+- WHY 是代码本身无法表达的：业务约束、边界情况、历史教训（"# P0: 先 commit 再扣次数"）。
+- 每个文件顶部一行描述用途。超过一行的注释只用于非显而易见的 WHY。
+
+### 6. 修改边界（铁律）
+
+**禁止修改项目代码之外的任何文件。**
+
+项目代码 = `resume-ai/` + `docs/` + 根目录项目文件（CLAUDE.md, README.md, .gitignore）。
+
+**禁止修改：**
+- `.claude/` 下的所有文件（settings.json, settings.local.json 等）
+- `.vscode/` 下的所有文件
+- `~/.claude/` 用户级配置和插件目录
+- 任何系统级或用户级非项目配置文件
+
+**如需修改上述文件**，必须先向用户说明原因 + 具体改动内容，获得明确授权后再执行。讨论不算授权——用户说"执行""改"才算。
+
 ---
 
 **这些准则生效的标志：** diff 中不必要的改动减少，因过度设计而重写的次数减少，澄清问题出现在实施之前而非出错之后。
@@ -76,7 +111,7 @@ RESUME/
 ├── docs/                          # 项目文档
 ├── resume-ai/
 │   ├── resume_api/                # Python 后端（FastAPI）
-│   │   ├── CLAUDE.md              # 唯一架构约束文件（72行）
+│   │   ├── CLAUDE.md              # 后端快速参考（日常约束速查）
 │   │   ├── main.py                # 应用入口
 │   │   ├── config.py              # 环境变量配置
 │   │   ├── models.py              # Pydantic 模型
@@ -101,13 +136,9 @@ RESUME/
 
 ## 架构规则
 
-技术约束集中在 [resume_api/CLAUDE.md](resume-ai/resume_api/CLAUDE.md)（原 7 个分散 CLAUDE.md 合并为 1 个，72 行）。
-
-| 层级 | 文件 | 职责 |
-|------|------|------|
-| 路由层 | `routes/*.py` | 参数校验(Pydantic) + 调用service + 返回{code,data,message} |
-| 服务层 | `services/*.py` | 业务逻辑 + DB操作 + 第三方API |
-| 根级 | `models.py` `middleware.py` `database.py` `config.py` | 模型/认证/连接池/配置 |
+技术约束分两层，详见：
+- [resume_api/CLAUDE.md](resume-ai/resume_api/CLAUDE.md) — 日常快速参考，覆盖高频约束
+- [docs/开发-架构宪法.md](docs/开发-架构宪法.md) — 完整架构规范，宪法条款 + 系统蓝图 + ADR
 
 ## 文档查阅规则
 
@@ -119,14 +150,17 @@ resume_api/CLAUDE.md 是快速参考，覆盖日常约束。以下场景 AI **�
 | 修改文件上传/解析 | [docs/需求-简历上传.md](docs/需求-简历上传.md) |
 | 修改AI诊断/优化/清洗逻辑 | [docs/需求-AI简历诊断.md](docs/需求-AI简历诊断.md) + [docs/需求-AI简历诊断与清洗优化设计文档.md](docs/需求-AI简历诊断与清洗优化设计文档.md) |
 | 修改支付/订单逻辑 | [docs/需求-支付.md](docs/需求-支付.md) |
-| 修改数据库表结构 | [docs/开发-数据库设计规范.md](docs/开发-数据库设计规范.md) |
+| 修改数据库表结构 | [docs/配置-数据库设计规范.md](docs/配置-数据库设计规范.md) |
+| 修改数据持久化/用户反馈 | [docs/需求-用户数据与反馈系统.md](docs/需求-用户数据与反馈系统.md) |
 | 修改认证/权限逻辑 | [docs/需求-JWT验证与页面权限.md](docs/需求-JWT验证与页面权限.md) |
 | 修改登录流程 | [docs/需求-微信登录.md](docs/需求-微信登录.md) |
 | 修改前端页面/状态管理 | [docs/开发-前端页面流程与状态管理文档.md](docs/开发-前端页面流程与状态管理文档.md) |
-| 修改环境变量/配置 | [docs/开发-环境变量与配置说明文档.md](docs/开发-环境变量与配置说明文档.md) |
+| 修改环境变量/配置 | [docs/配置-环境变量与配置说明文档.md](docs/配置-环境变量与配置说明文档.md) |
 | 修改异常处理/错误码 | [docs/开发-异常处理与错误码规范文档.md](docs/开发-异常处理与错误码规范文档.md) |
-| 架构调整 | [docs/开发-北极星宪法.md](docs/开发-北极星宪法.md) + [docs/开发-系统架构总览.md](docs/开发-系统架构总览.md) |
-| 新功能开发 | [docs/开发-系统架构总览.md](docs/开发-系统架构总览.md) + [docs/需求-AI简历诊断.md](docs/需求-AI简历诊断.md) |
+| 架构调整 | [docs/开发-架构宪法.md](docs/开发-架构宪法.md) |
+| 修改面试辅导/AI面试题 | [docs/需求-面试辅导Hub改版.md](docs/需求-面试辅导Hub改版.md) + [docs/需求-面试辅导与求职护航.md](docs/需求-面试辅导与求职护航.md) |
+| 修改首页/引流/价值主张 | [docs/需求-面试辅导Hub改版.md](docs/需求-面试辅导Hub改版.md) |
+| 新功能开发 | [docs/开发-架构宪法.md](docs/开发-架构宪法.md) + [docs/需求-AI简历诊断.md](docs/需求-AI简历诊断.md) |
 | 准备上线 | [docs/测试-上线前检查清单.md](docs/测试-上线前检查清单.md) |
 
 遇到不确定的规范问题时，先去 docs/ 查，别猜。
@@ -144,10 +178,13 @@ resume_api/CLAUDE.md 是快速参考，覆盖日常约束。以下场景 AI **�
 
 - 后端 Python 代码放在 `resume-ai/resume_api/` 下
 - 前端资源放在 `resume-ai/resume_web/` 下
-- Python 遵循 PEP8，4 空格缩进，使用类型注解
+- Python 遵循 PEP8，4 空格缩进，**所有函数必须有完整类型注解（参数+返回值）**
 - HTML/CSS/JS 使用 2 空格缩进，ES6+ 语法
 - API 接口标准返回格式：`{"code": 200, "data": {...}, "message": "..."}`（4 个例外接口见 resume_api/CLAUDE.md）
 - API 文档维护在 `docs/` 目录
+- **sessionStorage key 集中声明**：所有 key 在文件顶部常量对象中声明（如 `const K = {TOKEN:'access_token',...}`），禁止散落各处用裸字符串
+- **错误处理模式化**：每个模块的错误处理保持唯一模式（如数据库操作统一 try/except/finally），AI 通过复制模式而非重新设计来写正确代码
+- **命名一致性**：文件名（routes/auth.py ↔ services/auth.py）、函数名（动词+名词：create_order）、sessionStorage key（camelCase：resumeText）保持统一模式，AI 靠推理而非搜索就能找到目标
 
 ## 构建与运行
 
@@ -166,35 +203,44 @@ python -m http.server 8080
 
 ## 测试
 
-### 自动化测试脚本
+### 自动化测试
 
-`resume-ai/resume_api/tests/` 目录下的 Python 测试脚本，修改对应模块后必须运行：
+修改对应模块后必须运行：
 
 | 测试文件 | 覆盖范围 | 运行命令 |
 |---------|---------|---------|
-| `tests/test_clean.py` | 简历清洗正则（C-01~C-06） | `python tests/test_clean.py` |
-| `tests/test_auth.py` | 认证接口 | `pytest tests/test_auth.py -v` |
+| `tests/test_clean.py` | 简历清洗正则 | `python tests/test_clean.py` |
+| `tests/test_auth.py` | 认证接口（微信登录/JWT/鉴权） | `pytest tests/test_auth.py -v` |
+| `tests/test_interview.py` | AI面试题生成（SSE流式） | `pytest tests/test_interview.py -v` |
 | `tests/conftest.py` | pytest 公共 fixture | — |
 
-### 文档中的测试清单
+### 手工测试
+
+完整功能回归时使用：
 
 | 文档 | 内容 | 何时使用 |
 |------|------|---------|
-| [docs/测试-功能测试清单.md](docs/测试-功能测试清单.md) | 模块化手工测试清单（环境→认证→上传→诊断→优化→支付→前端→清洗→诊断v3→优化v3） | 完整功能回归测试 |
-| [docs/测试-上线前检查清单.md](docs/测试-上线前检查清单.md) | 生产上线前测试代码清理 + 代码改动验证 | 准备上线时 |
+| [docs/测试-功能测试清单.md](docs/测试-功能测试清单.md) | 模块化手工测试清单 | 完整功能回归测试 |
+| [docs/测试-上线前检查清单.md](docs/测试-上线前检查清单.md) | 上线前代码清理 + 验证 | 准备上线时 |
 
 ### 测试约定
 
-- 新增功能必须在 `tests/` 目录下添加对应测试脚本
-- 修改清洗/诊断/优化逻辑后，按设计文档第9章逐项验证
-- 手工测试以 `docs/测试-功能测试清单.md` 为准，填表记录结果
+**测试即契约，不测实现。** 测输入→输出的行为边界，不测内部变量名、中间状态、私有方法。AI 重构时测试绑定实现细节会导致假失败。
+
+**一条测试一个断言。** 失败时一眼定位根因，AI 不需要多轮读代码判断哪个环节坏了。
+
+**测试名即验收条件。** 用 `test_<what>_<condition>` 命名（如 `test_diagnose_rejects_empty_resume`），AI 读测试名就能知道模块的边界条件。
+
+**模式固定。** 新测试文件复制现有模板（`@pytest.fixture → 造数据 → 请求 → assert → 清理`），AI 只需要填充参数和断言，不需要设计测试结构。
+
+**mock 外部依赖。** AI 调用、微信支付等外部服务必须 mock，只测自己的业务逻辑。外部服务返回不稳定，不能作为测试输入。
+
+- 新增功能必须在 `tests/` 目录下添加对应测试脚本，遵循以上模式
+- 修改模块后运行对应测试，全部通过才能提交
+- 手工回归以 `docs/测试-功能测试清单.md` 为准，填表记录
+
+### Git 提交约定
 
 - feat: 新功能 / fix: 修复 / docs: 文档 / style: 格式
 - refactor: 重构 / test: 测试 / chore: 构建
 
-## Claude Code 技能
-
-3 个 superpowers 技能由全局插件提供（`C:\Users\a\.claude\plugins\`），所有项目通用，**不在本项目中存储**：
-- `brainstorming` — 需求分析和方案设计
-- `test-driven-development` — 测试驱动开发
-- `writing-plans` — 任务拆解和计划制定

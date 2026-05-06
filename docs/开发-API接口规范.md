@@ -43,7 +43,7 @@
 | `optimizeResumeStream(resumeText, version, jobDesc, fixList, onData, onComplete, onError)` | POST /resume/optimize (SSE) |
 | `createOrder(plan)` | POST /pay/create-order |
 | `queryOrder(outTradeNo)` | GET /pay/order-status/{out_trade_no} |
-| `fetchInterviewQuestions(resumeText, jobDescription)` | POST /resume/interview-questions |
+| `fetchInterviewQuestionsStream(resumeText, jobDescription, onQuestion, onComplete, onError)` | POST /resume/interview-questions |
 
 ### 禁止事项
 
@@ -65,7 +65,7 @@
 | 上传简历 | POST /resume/upload | ✅ Bearer Token | 上传PDF/DOCX文件 |
 | 诊断简历 | POST /resume/diagnose | ✅ Bearer Token | AI诊断简历 |
 | 优化简历 | POST /resume/optimize | ✅ Bearer Token | AI优化简历（支持SSE） |
-| 生成面试题 | POST /resume/interview-questions | ✅ Bearer Token | AI基于简历+JD生成个性化面试题 |
+| 生成面试题 | POST /resume/interview-questions | ✅ Bearer Token | AI流式(SSE)生成个性化面试题 |
 | 创建订单 | POST /pay/create-order | ✅ Bearer Token | 创建微信支付订单 |
 | 查询订单状态 | GET /pay/order-status/{out_trade_no} | ✅ Bearer Token | 查询订单支付状态 |
 | 支付事件SSE | GET /pay/events/{out_trade_no} | ✅ Bearer Token | 支付结果SSE推送 |
@@ -320,7 +320,7 @@ Authorization: Bearer <access_token>
 
 ### POST /resume/interview-questions — 生成面试题
 
-**描述**：AI根据简历内容和目标岗位，生成6道个性化面试题，每道题含意图分析、难度标签、策略提示和参考话术。不扣减次数，仅需JWT鉴权。
+**描述**：AI根据简历内容和目标岗位，流式生成6道个性化面试题。使用SSE（Server-Sent Events）逐题推送，第一题约8秒到达，全部生成约30-60秒。不扣减次数，仅需JWT鉴权。
 
 **请求体**：
 ```json
@@ -330,24 +330,27 @@ Authorization: Bearer <access_token>
 }
 ```
 
-**成功响应（200）**：
-```json
-{
-  "code": 200,
-  "data": {
-    "questions": [
-      {
-        "q": "面试问题",
-        "intent": "面试官意图（15字内）",
-        "difficulty": "必问/高频/基础",
-        "difficultyClass": "must/high/base",
-        "hint": "策略建议（50-100字）",
-        "reference": "参考话术（150-250字，第一人称）"
-      }
-    ]
+**响应格式**：`Content-Type: text/event-stream`
+
+| SSE事件 | 格式 | 说明 |
+|---------|------|------|
+| `question` | `event: question\ndata: {"q":"...","intent":"...","difficulty":"必问","difficultyClass":"must","hint":"...","reference":"..."}\n\n` | 每完成一道题立即推送，共6次 |
+| `heartbeat` | `event: heartbeat\ndata: {}\n\n` | 每30秒心跳保持连接 |
+| `complete` | `event: complete\ndata: {"total":6}\n\n` | 全部生成完成 |
+
+**前端消费方式**（非 EventSource，使用 fetch + ReadableStream）：
+```javascript
+const response = await fetch('/resume/interview-questions', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${token}`
   },
-  "message": "生成成功"
-}
+  body: JSON.stringify({ resume_text, job_description })
+});
+// 通过 reader.read() 循环解析 SSE 行协议
+// question 事件 → 逐题渲染到页面
+// complete 事件 → 清理加载态、写入 sessionStorage
 ```
 
 **错误响应**：

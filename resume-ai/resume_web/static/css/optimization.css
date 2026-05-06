@@ -734,3 +734,16 @@
     box-shadow: 0 8px 28px rgba(232,69,60,0.4);
     color: #fff;
 }
+
+/* 用户反馈按钮 */
+.feedback-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 12px 28px; border: 1px solid var(--border); border-radius: 50px;
+  font-size: 14px; font-family: inherit; cursor: pointer;
+  background: #fff; color: var(--text); margin: 0 6px;
+  transition: all 0.2s ease;
+}
+.feedback-btn:hover { transform: scale(1.05); border-color: var(--accent); }
+.feedback-btn.active { opacity: 0.5; pointer-events: none; }
+.feedback-btn-good.active { background: var(--accent-soft); border-color: var(--accent); }
+.feedback-btn-bad.active { background: rgba(239,68,68,0.08); border-color: #EF4444; color: #EF4444; }
