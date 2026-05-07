@@ -27,7 +27,7 @@
 - TEST_MODE=true: 接受 `test_` 前缀code → openid="mock_openid_"+code[5:]；挂载 `/debug/config`
 - TEST_MODE=false: `test_` 前缀code返回403；`/debug/config` 不可访问(404)；异常详情不暴露
 - 前端本地测试UI仅在 localhost/127.0.0.1 显示
-- 生产上线: TEST_MODE=false, 删除前端testLoginArea HTML块和main.js测试登录代码
+- 生产上线: TEST_MODE=false, 删除前端testLoginArea HTML块和 `pages/index.js` 测试登录代码
 - 配置详细规范 → [docs/配置-环境变量与配置说明文档.md](../../docs/配置-环境变量与配置说明文档.md)
 
 ## 数据库

@@ -18,10 +18,10 @@
 
 ```html
 <!-- index.html — 只加载一个入口模块 -->
-<script type="module" src="/static/js/main.js"></script>
+<script type="module" src="/static/js/pages/ (split into index/diagnose/optimization/payment + shared.js)"></script>
 ```
 
-- `main.js`（入口模块）通过 `import` 导入 `api.js` 和 `components.js`
+- `static/js/pages/ (已拆分)`（入口模块）通过 `import` 导入 `api.js` 和 `components.js`
 - `api.js` 封装所有后端 API 调用，每个接口一个导出函数，附带简短注释说明用途
 - `components.js` 封装纯 UI 组件（弹窗、提示等），不涉及网络请求
 - 页面级别的 JS（如 `interview-hub.js`）同样使用 `type="module"` 加载，通过 `import` 调用 `api.js`

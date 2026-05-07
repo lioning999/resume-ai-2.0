@@ -295,7 +295,7 @@ TEST_MODE=true pytest tests/test_interview.py -v
 | `resume_web/diagnose.html` | 修改 | 优先级引导 + CTA 强化 |
 | `resume_web/static/js/api.js` | 修改 | fetchInterviewQuestionsStream（fetch+ReadableStream SSE） |
 | `resume_web/static/js/interview-hub.js` | 重写 | 三态分发 + SSE 流式逐题渲染 + 进度条 + 计时器 |
-| `resume_web/static/js/main.js` | 修改 | 精简冗余 |
+| `resume_web/static/js/pages/ (split into index/diagnose/optimization/payment + shared.js)` | 修改 | 精简冗余 |
 
 **总改动量**：4 后端文件 + 8 前端文件，零新依赖，零数据库变更。
 

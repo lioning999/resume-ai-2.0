@@ -66,7 +66,7 @@
 | JSON 解析 | [utils/json_parser.py](../resume-ai/resume_api/utils/json_parser.py) | safe_parse_json 安全解析 |
 | 模型层 | [models.py](../resume-ai/resume_api/models.py) | DiagnoseRequest/DiagnoseResponse Pydantic模型 |
 | 前端 | [resume_web/static/js/api.js](../resume-ai/resume_web/static/js/api.js) | diagnoseResume() |
-| 前端 | [resume_web/static/js/main.js](../resume-ai/resume_web/static/js/main.js) | startDiagnosisProcess() 诊断流程+进度UI |
+| 前端 | [resume_web/static/js/[None](../resume-ai/resume_web/static/js/pages/) | startDiagnosisProcess() 诊断流程+进度UI |
 | 前端 | [resume_web/diagnose.html](../resume-ai/resume_web/diagnose.html) | 诊断报告展示页面 |
 
 ---
@@ -331,7 +331,7 @@ Expires: 0
 
 ### 7.1 诊断发起
 
-[main.js:637-726](../resume-ai/resume_web/static/js/main.js#L637-L726) `startDiagnosisProcess()`：
+[:637-726](../resume-ai/resume_web/static/js/pages/) `startDiagnosisProcess()`：
 
 ```
 1. 创建诊断模态框（全屏遮罩 + 进度条 + 6步进度指示器）
@@ -354,7 +354,7 @@ Expires: 0
 
 ### 7.3 诊断结果渲染
 
-[main.js:892-994](../resume-ai/resume_web/static/js/main.js#L892-L994) `renderDiagnoseResult()`：
+[:892-994](../resume-ai/resume_web/static/js/pages/) `renderDiagnoseResult()`：
 
 - **关键词匹配卡片**：`matching_keywords`（绿色标签）+ `missing_keywords`（红色标签）
 - **优先级徽章**：P0 红色 / P1 黄色 / P2 灰色，维度按 P0→P1→P2 排序
@@ -366,7 +366,7 @@ Expires: 0
 
 ### 7.4 诊断页面 JWT 验证
 
-[main.js:997-1020](../resume-ai/resume_web/static/js/main.js#L997-L1020)：
+[:997-1020](../resume-ai/resume_web/static/js/pages/)：
 
 ```
 页面加载时：
@@ -377,7 +377,7 @@ Expires: 0
 
 ### 7.5 次数不足处理
 
-[main.js:824-838](../resume-ai/resume_web/static/js/main.js#L824-L838)：
+[:824-838](../resume-ai/resume_web/static/js/pages/)：
 
 ```
 diagnose_remain ≤ 0 时：
@@ -556,7 +556,7 @@ AI 调用成功 → 扣减成功: COMMIT
 | 模型层 | [models.py:28-31](../resume-ai/resume_api/models.py#L28-L31) | OptimizeRequest、OptimizeResponse |
 | 前端优化页 | [resume_web/optimization.html](../resume-ai/resume_web/optimization.html) | 流式输出展示、下载、复制 |
 | 前端 API | [resume_web/static/js/api.js:520-671](../resume-ai/resume_web/static/js/api.js#L520-L671) | optimizeResumeStream() SSE 消费 |
-| 前端控制 | [resume_web/static/js/main.js:1089-1273](../resume-ai/resume_web/static/js/main.js#L1089-L1273) | 优化流程编排、重试、渲染 |
+| 前端控制 | [resume_web/static/js/[:1089-1273](../resume-ai/resume_web/static/js/pages/) | 优化流程编排、重试、渲染 |
 
 ---
 
@@ -871,7 +871,7 @@ data: {"event":"done","optimize_remain":3}
 
 ### 17.1 优化发起
 
-[main.js:1089-1197](../resume-ai/resume_web/static/js/main.js#L1089-L1197) `startOptimization()`：
+[:1089-1197](../resume-ai/resume_web/static/js/pages/) `startOptimization()`：
 
 ```
 1. 从 sessionStorage 获取 resumeText + version
@@ -886,7 +886,7 @@ data: {"event":"done","optimize_remain":3}
 
 ### 17.2 优化前次数检查
 
-[main.js:1031-1088](../resume-ai/resume_web/static/js/main.js#L1031-L1088)：
+[:1031-1088](../resume-ai/resume_web/static/js/pages/)：
 
 ```
 点击"优化"按钮时：
@@ -905,7 +905,7 @@ data: {"event":"done","optimize_remain":3}
 
 ### 17.4 自动重试
 
-[main.js:1199-1273](../resume-ai/resume_web/static/js/main.js#L1199-L1273) `optimizeWithRetry()`：
+[:1199-1273](../resume-ai/resume_web/static/js/pages/) `optimizeWithRetry()`：
 
 - 最多重试 3 次
 - 间隔：2s → 4s → 6s

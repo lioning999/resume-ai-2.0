@@ -45,7 +45,7 @@ JWT 认证中间件拦截所有 HTTP 请求，对需要保护的路径强制验�
 | 工具层 | [utils/exceptions.py](../resume-ai/resume_api/utils/exceptions.py) | 异常定义 |
 | 路由层 | [routes/auth.py](../resume-ai/resume_api/routes/auth.py) | `/auth/info` 会员信息接口 |
 | 前端 | [resume_web/static/js/api.js](../resume-ai/resume_web/static/js/api.js) | Token 注入请求头 |
-| 前端 | [resume_web/static/js/main.js](../resume-ai/resume_web/static/js/main.js) | 页面权限检查 |
+| 前端 | [resume_web/static/js/[None](../resume-ai/resume_web/static/js/pages/) | 页面权限检查 |
 
 ---
 

@@ -353,7 +353,7 @@ function extractFixList(diagnoseResult) {
 | `prompts/diagnose.txt` | 重写为ATS模拟器，5维度+priority/issue_quote/keywords | ✅ 已实施 |
 | `static/css/diagnosis.css` | priority-badge、issue-quote引用框、keyword-tag样式 | ✅ 已实施 |
 | `diagnose.html` | matching_keywords / missing_keywords 展示区 | ✅ 已实施 |
-| `static/js/main.js` | 重写 `renderDiagnoseResult()` | ✅ 已实施 |
+| `static/js/pages/ (split into index/diagnose/optimization/payment + shared.js)` | 重写 `renderDiagnoseResult()` | ✅ 已实施 |
 
 ### 7.3 优化：全链路 ✅
 
@@ -363,7 +363,7 @@ function extractFixList(diagnoseResult) {
 | `models.py` | OptimizeRequest 新增 `job_description` 和 `fix_list` 字段 | ✅ 已实施 |
 | `services/resume.py` | 3条代码路径全部支持4个模板变量替换 | ✅ 已实施（含bug修复） |
 | `routes/resume.py` | 透传 `job_description` 和 `fix_list` | ✅ 已实施 |
-| `static/js/main.js` | 新增 `extractFixList()` + 保存 `jobDescription` 到 sessionStorage | ✅ 已实施（含bug修复） |
+| `static/js/pages/ (split into index/diagnose/optimization/payment + shared.js)` | 新增 `extractFixList()` + 保存 `jobDescription` 到 sessionStorage | ✅ 已实施（含bug修复） |
 
 ---
 
@@ -373,12 +373,12 @@ function extractFixList(diagnoseResult) {
 |------|---------|------|
 | 清洗正则修正 | `utils/file_utils.py` | ✅ 已实施 |
 | 诊断提示词重写 | `prompts/diagnose.txt` | ✅ 已实施 |
-| 诊断前端渲染 | `diagnose.html` + `diagnosis.css` + `main.js` | ✅ 已实施 |
+| 诊断前端渲染 | `diagnose.html` + `diagnosis.css` + `static/js/pages/ (已拆分)` | ✅ 已实施 |
 | 优化提示词 | `prompts/optimize.txt` | ✅ 已实施 |
 | OptimizeRequest 模型变更 | `models.py` | ✅ 已实施 |
 | 优化服务更新（含流式/非流式模板变量修复） | `services/resume.py` | ✅ 已实施 |
 | 优化路由透传 | `routes/resume.py` | ✅ 已实施 |
-| 前端 fixList 提取 + jobDescription 保存修复 | `main.js` | ✅ 已实施 |
+| 前端 fixList 提取 + jobDescription 保存修复 | `static/js/pages/ (已拆分)` | ✅ 已实施 |
 
 ---
 
@@ -402,5 +402,5 @@ function extractFixList(diagnoseResult) {
 - 请求模型：`resume-ai/resume_api/models.py`
 - 简历路由：`resume-ai/resume_api/routes/resume.py`
 - 简历服务：`resume-ai/resume_api/services/resume.py`
-- 前端主逻辑：`resume-ai/resume_web/static/js/main.js`
+- 前端主逻辑：`resume-ai/resume_web/static/js/pages/ (split into index/diagnose/optimization/payment + shared.js)`
 - 前端页面：`resume-ai/resume_web/diagnose.html`
