@@ -112,3 +112,17 @@ class TokenExchangeResponse(BaseModel):
 class ErrorResponse(BaseModel):
     code: int = Field(..., description="错误码")
     message: str = Field(..., description="错误信息")
+
+
+# ── 管理后台 ──
+
+class AdminLoginRequest(BaseModel):
+    password: str = Field(..., min_length=1, description="管理员密码")
+
+
+class BatchDeleteSnapshotsRequest(BaseModel):
+    ids: list[int] = Field(..., min_length=1, description="要删除的快照 ID 列表")
+
+
+class BatchDeleteMembersRequest(BaseModel):
+    openids: list[str] = Field(..., min_length=1, description="要删除的用户 openid 列表")

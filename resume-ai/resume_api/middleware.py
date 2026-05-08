@@ -15,7 +15,8 @@ EXCLUDE_PATHS = [
     "/redoc",
     "/",
     "/health",
-    "/static"
+    "/static",
+    "/admin"
 ]
 
 

@@ -125,11 +125,13 @@ async def health_check():
 from routes.auth import router as auth_router
 from routes.resume import router as resume_router
 from routes.payment import router as payment_router
+from routes.admin import router as admin_router
 
 api_router = APIRouter()
 api_router.include_router(auth_router, tags=["认证"])
 api_router.include_router(resume_router, tags=["简历"])
 api_router.include_router(payment_router, tags=["支付"])
+api_router.include_router(admin_router, tags=["管理后台"])
 app.include_router(api_router)
 
 # 全局异常处理

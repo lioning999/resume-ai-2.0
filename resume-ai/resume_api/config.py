@@ -75,6 +75,9 @@ class Config:
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
     LOG_DIR: str = os.getenv("LOG_DIR", "./logs")
 
+    # ── 管理员后台 ─────────────────────────────
+    ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "")
+
     # ── CORS ─────────────────────────────────
     CORS_ORIGINS: list = os.getenv("CORS_ORIGINS", "*").split(",")
 
@@ -92,7 +95,8 @@ class Config:
             "WECHAT_PAY_APPID", "WECHAT_PAY_MCH_ID", "WXPAY_APIV3_KEY",
             "WXPAY_CERT_SERIAL_NO", "WXPAY_PRIVATE_KEY_PATH", "WXPAY_PUBLIC_KEY_ID", "WXPAY_PUBLIC_KEY_PATH",
             "WECHAT_PAY_NOTIFY_URL",
-            "DASHSCOPE_API_KEY"
+            "DASHSCOPE_API_KEY",
+            "ADMIN_PASSWORD"
         ]
         for key in required:
             if not getattr(cls, key, None):

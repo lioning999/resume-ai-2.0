@@ -29,7 +29,8 @@
 #   │   ├── utils/                         ← 工具函数
 #   │   ├── cert/                          ← 微信支付证书
 #   │   └── logs/                          ← 应用日志
-#   └── resume_web/                        ← 前端静态文件
+#   ├── resume_web/                        ← 用户端前端静态文件
+#   └── resume_admin/                      ← 管理后台前端静态文件
 #
 # 【执行步骤（按顺序）】
 #   1. 检查项目文件    — 5个核心文件(ERROR) + 4个目录(WARN)
@@ -223,6 +224,14 @@ check_project_files() {
         log_warn "nginx.conf.production 不存在: $PROJECT_DIR/nginx.conf.production"
     else
         log_info "nginx.conf.production 存在"
+    fi
+
+    # 检查管理后台前端目录
+    local admin_dir="$PROJECT_DIR/resume_admin"
+    if [ ! -d "$admin_dir" ] || [ -z "$(ls -A "$admin_dir" 2>/dev/null)" ]; then
+        log_warn "resume_admin 目录不存在或为空: $admin_dir"
+    else
+        log_info "resume_admin 存在 ($(ls -1 "$admin_dir"/*.html 2>/dev/null | wc -l) 个页面)"
     fi
 
     # 创建必要的目录
