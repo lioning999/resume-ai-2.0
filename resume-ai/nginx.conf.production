@@ -184,8 +184,8 @@ http {
             rewrite ^/admin/(.*)$ /$1 break;
         }
 
-        # 管理后台静态资源（JS/CSS）
-        location /admin/static/ {
+        # 管理后台静态资源（JS/CSS）— ^~ 确保优先于 /admin/ 前缀匹配
+        location ^~ /admin/static/ {
             alias /var/local/resume-ai/resume_admin/static/;
         }
 
